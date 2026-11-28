@@ -69,11 +69,11 @@ A Trivial change skips every step below. For a bug, first write the reproducing 
 
 ## Step 1 — Spec
 
-**Produces:** `docs/work/T-NNN-<name>/spec.md`, the behavior delta. **Skip when:** the task is Trivial, or the change does not alter anything the product's users would notice: a refactor, an internal fix, a performance change with no visible effect. Use the st-spec skill.
+**Produces:** `docs/specs/T-NNN-<name>/spec.md`, the behavior delta. **Skip when:** the task is Trivial, or the change does not alter anything the product's users would notice: a refactor, an internal fix, a performance change with no visible effect. Use the st-spec skill.
 
 ## Step 2 — Prototype (optional)
 
-**Produces:** `docs/work/T-NNN-<name>/prototype/`. **Build one when:** the feature creates new UI; the feature is novel and the spec can't yet say how it should behave; a complex system has more than one plausible design approach; or a technical assumption needs proof before design, such as an OS behavior, a library's limits, or a performance ceiling. **Consider one when:** the feature changes existing UI. **Skip when:** there is no UI and every behavior and technical assumption is already settled.
+**Produces:** `docs/specs/T-NNN-<name>/prototype/`. **Build one when:** the feature creates new UI; the feature is novel and the spec can't yet say how it should behave; a complex system has more than one plausible design approach; or a technical assumption needs proof before design, such as an OS behavior, a library's limits, or a performance ceiling. **Consider one when:** the feature changes existing UI. **Skip when:** there is no UI and every behavior and technical assumption is already settled.
 
 A prototype answers a question, and it is thrown away. Its `README.md` starts with Question and Answer sections. Write the question before building it and the answer when it is done. If the answer settles an approach for the whole product, not just this feature, propose a DECISIONS.md entry.
 
@@ -82,11 +82,11 @@ A prototype answers a question, and it is thrown away. Its `README.md` starts wi
 
 ## Step 3 — Tech Design
 
-**Produces:** `docs/work/T-NNN-<name>/design.md`. **Skip when:** the task is Trivial. Use the st-design skill. Any spec claim the design changes goes back into the spec and through its review; a change users would notice is a high-judgment decision.
+**Produces:** `docs/specs/T-NNN-<name>/design.md`. **Skip when:** the task is Trivial. Use the st-design skill. Any spec claim the design changes goes back into the spec and through its review; a change users would notice is a high-judgment decision.
 
 ## Step 4 — Slicing Plan (Complex designs only)
 
-**Produces:** `docs/work/T-NNN-<name>/slices.md`. **Skip when:** the task is Trivial or Simple, or the design fits in one or two slices. Use the st-slice skill.
+**Produces:** `docs/specs/T-NNN-<name>/slices.md`. **Skip when:** the task is Trivial or Simple, or the design fits in one or two slices. Use the st-slice skill.
 
 ## Step 5 — Tests and Code
 
