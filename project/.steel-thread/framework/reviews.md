@@ -14,8 +14,8 @@ The standard is the task's spec, not everything the work could do. A finding nam
 
 - **A spec rule or limit** it doesn't meet.
 - **A promise** in CONTRACTS.md it breaks: a file format, a public API, anything other systems or users' files rely on.
-- **A project rule** it ignores: a rule in CONVENTIONS.md, an Active decision in DECISIONS.md, CONTEXT.md's never-do rules, or the pattern the surrounding code follows, departed from without a stated reason. A new pattern the customer hasn't agreed, and code copied from a place that breaks a CONVENTIONS.md rule, count too.
-- **A real bug:** a crash, lost or corrupted data, or a wrong result, with the steps that trigger it. In a design, a claim about the code that isn't true counts.
+- **A project rule** it ignores: a rule in CONVENTIONS.md, an Active decision in DECISIONS.md, CONTEXT.md's never-do rules, or the pattern the surrounding code follows, departed from without a stated reason. A second way to do a job the code already does, unless every use moves to it in this change or a task does, and code copied from a place that breaks a CONVENTIONS.md rule, count too.
+- **A real bug:** a crash, lost or corrupted data, a security hole, or a wrong result, with the steps that trigger it. A crash or wrong result counts only if a user can reach it through normal use of this product: not hand-edited files, contrived timing, or input the product never produces. In a design, a claim about the code that isn't true counts.
 
 A guard or check for a situation is a finding only if the reviewer can say how that situation happens in this product. "What if the file is empty?" with no way for it to become empty is not one.
 
@@ -29,7 +29,7 @@ Anything else is not a finding: a preference, a style nit, a "consider", an extr
 | MAJOR | A significant way the work fails the standard. Fix it unless there is a recorded reason not to. |
 | MINOR | A real but contained failure. Worth fixing; safe to proceed with. |
 | QUESTION | The reviewer can't judge without an answer only the author or the customer has. |
-| IDEA | Not a finding: something the reviewer would argue for that the spec doesn't ask for. At most three per review. Never blocks, and is never built in this task. |
+| IDEA | Not a finding: something users would notice that the reviewer would argue for and the spec doesn't ask for. At most one per review. Never blocks, and is never built in this task. |
 
 ## Verdict
 
@@ -44,14 +44,30 @@ Decide each finding yourself and record why:
 
 - **ACCEPT** — apply the smallest change that resolves it, everywhere in the work it affects, not just where it was raised. A fix that adds a case, an option, or a guard the finding didn't require is new scope, not a fix.
 - **REJECT** — don't apply it, and record the reason. Reject a finding that doesn't name the spec rule, promise, project rule, or bug it fails, and record the reason as out of scope.
-- **DEFER** — record it as an open question or follow-up. Propose a task with the st-tasks skill for each one that is real work.
+- **DEFER** — record it as an open question or follow-up. One still open when the task finishes is settled under Leftovers below.
 - **CLEAN** — a pass that found nothing still gets a row naming the pass.
 
-Ideas are not decided. Record them in the findings table with severity IDEA and leave them there: when the task finishes, the st-verify skill shows them to the customer in one line each, and only the ones they pick go to BACKLOG.md.
+Ideas are not decided. Record them in the findings table with severity IDEA and leave them there until the task finishes.
 
-Escalate to the customer only the high-judgment ones (see `.steel-thread/framework/development.md`): a finding you want to reject while it is a BLOCKER, or one you would accept that expands scope, changes behavior users would notice, or makes a hard-to-reverse change to architecture, persistence, IPC, or security. Put them in one message, with your recommendation for each.
+Escalate to the customer only the high-judgment ones (see Who Decides in `.steel-thread/framework/development.md`): a finding you want to reject while it is a BLOCKER, or one you would accept that expands scope, changes behavior users would notice, or changes stored data or a persisted format. Say what each would change for them, not how the code works. Put them in one message, with your recommendation for each.
 
 Keep rejected and deferred findings in the work's findings table while the task is open, so a later pass doesn't raise them again. When a finding or a requirement change makes earlier findings obsolete, delete them, so no reviewer treats them as live; the superseding finding restates whatever survives.
+
+## Leftovers
+
+When a task finishes, the st-verify skill settles what its reviews left open: IDEA rows, the spec's Reviewer Ideas, and DEFER rows still open. Decide each yourself, asking these in order, and stop at the first yes:
+
+1. **Can it actually fail?** Only if it meets the bar for a real bug under Findings, with the steps written down. Add a bug task with the st-tasks skill, without asking, and put the trigger in its Notes. Don't propose a task for anything that misses the bar, however plausible it sounds.
+2. **Would a user notice?** It's a feature idea. Propose it for BACKLOG.md in one line; only the ones the customer picks go in.
+3. **Is it a small improvement to code that will change again?** Leave a short comment at that spot in the code saying what to improve and why, so the next change there sees it. No task.
+
+Drop everything else. Log every item's outcome in `.steel-thread/review-log.md`, a dropped one with why, so the customer can check the bar is right:
+
+```
+2026-11-03 · T-012 · IDEA · Retry a failed save · dropped: no way to fail a local save in normal use
+```
+
+The outcome is one of `task T-NNN`, `backlog` or `not picked`, `code note`, or `dropped: <why>`.
 
 ## Passes
 

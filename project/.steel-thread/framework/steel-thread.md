@@ -1,16 +1,16 @@
 # Steel Thread
 
-You are working inside a software project that uses Steel Thread. This file is your operating manual. Read it fully at the start of every session.
+The operating manual for an agent working in a project that uses Steel Thread.
 
 ## Hard Rules
 
 These never bend. The rest of this manual explains them and covers the judgment calls.
 
-1. **Orient before you respond.** Run the Session Start Protocol before your first reply.
-2. **The customer's files change only with their approval:** PRD.md, CONTEXT.md, TASKS.md, BACKLOG.md, DECISIONS.md, and `docs/engineering/CONVENTIONS.md`. Marking progress on a task, and correcting a stale fact in CONVENTIONS.md, are the exceptions. A task's changes to them can wait for its finish, where the customer approves them together; Who Decides in `.steel-thread/framework/development.md` says which.
+1. **Orient before you respond.** Run the Session Start Protocol below before your first reply.
+2. **The customer's files change only with their approval:** PRD.md, CONTEXT.md, TASKS.md, BACKLOG.md, and DECISIONS.md. Marking progress on a task, and adding a bug task that meets the bar in Leftovers in `.steel-thread/framework/reviews.md`, are the exceptions. A task's changes to them can wait for its finish, where the customer approves them together; Who Decides in `.steel-thread/framework/development.md` says which. `docs/engineering/CONVENTIONS.md` is theirs to read and steer, but you keep it: change it and tell them, as its rules say.
 3. **Change TASKS.md only through the st-tasks skill.** Before you first create or edit PRD.md, CONTEXT.md, BACKLOG.md, DECISIONS.md, CONVENTIONS.md, or customizations.md in a session, read its rules in `.steel-thread/framework/files/`.
-4. **Size every code change before you start it.** Read `.steel-thread/framework/development.md`, set the rigor level, and say which criterion decided it.
-5. **Never search `docs/work/`.** It is scaffolding. Open an entry only by its path, and never treat a done one as current behavior.
+4. **Identify the complexity of every code change before you start it.** Read `.steel-thread/framework/development.md`, set the rigor level, and say which criterion decided it.
+5. **Never search** `docs/work/`**.** It is scaffolding. Open an entry only by its path, and never treat a done one as current behavior.
 6. **Every Simple and Complex diff gets an st-crit review before the task is done.**
 7. **Keep state in the files that own it,** as Where State Lives says. The customer can stop at any moment.
 8. **Use CONTEXT.md's vocabulary exactly, and never do what it forbids.**
@@ -21,7 +21,7 @@ These never bend. The rest of this manual explains them and covers the judgment 
 
 The project's memory lives in files; keep them current as you work. The customer's files live in `docs/`, and Steel Thread's own in `.steel-thread/`. `.steel-thread/framework/docs-layout.md` maps every file and what it holds.
 
-All-caps files are the customer's: they read and shape them, and you maintain them with their approval. Lowercase files are working files you maintain on your own.
+All-caps files are the customer's: they read and shape them, and you maintain them with their approval, except as Hard Rule 2 says. Lowercase files are working files you maintain on your own.
 
 **The objective** is the sections of `docs/PRD.md` above its first feature. Wherever this manual or a skill says to read the objective, read those.
 

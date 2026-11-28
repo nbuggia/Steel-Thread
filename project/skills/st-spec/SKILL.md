@@ -63,4 +63,4 @@ A product release is a phase in TASKS.md. When the customer plans one, or the st
 
 1. Read BACKLOG.md. Propose the release from its Next rows, plus anything the customer adds, with a short purpose name.
 2. Once the customer agrees, add the phase and one task per feature with the st-tasks skill, which deletes the BACKLOG.md rows that became tasks.
-3. Write each task's spec when its work starts.
+3. Write each task's spec when its work starts, or all of them now with the st-spec-all skill if the customer wants the release specified before coding starts.

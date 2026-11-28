@@ -49,6 +49,8 @@ project/                   ← the product: what lands in a user's project
     st-dev-setup/SKILL.md     ← installed; tailors the development process to a project's stack
     st-update/SKILL.md        ← installed; merges a new version into customized files
     st-spec/                  ← installed; a task's behavior delta, process in SKILL.md, format in spec-template.md
+    st-spec-all/              ← installed; specs (and prototypes) for every unfinished task in one run;
+                                scripts/spec-queue.sh lists each task's spec state and next action
     st-design/                ← installed; tech design at a rigor level fitted to the change, with review passes
     st-slice/                 ← installed; splits a Complex design into thin vertical slices
     st-verify/                ← installed; gates around the code: tests first, a commit per slice,

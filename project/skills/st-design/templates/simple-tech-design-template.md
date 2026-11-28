@@ -15,7 +15,7 @@ date created: YYYY-MM-DD
 
 ## Approach
 
-\[The files and functions the change touches, the existing code whose pattern it follows, by file, and the CONVENTIONS.md rules it must meet. For any departure from that pattern, one line on why. If that code breaks a rule, say so and whether this change fixes it. Name any new pattern or exception, and whether the customer was told or agreed it first. If it takes two slices, name them in one line each.\]
+\[The files and functions the change touches, the existing code whose pattern it follows, by file, and the CONVENTIONS.md rules it must meet. For any departure from that pattern, one line on why. If that code breaks a rule, say so and whether this change fixes it. Name any new pattern or exception; if it replaces an existing way to do the job, say how every use moves to it. If it takes two slices, name them in one line each.\]
 
 ## Test Points
 

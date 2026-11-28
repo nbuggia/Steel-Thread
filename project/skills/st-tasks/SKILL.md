@@ -37,7 +37,7 @@ Status is exactly one of these values:
 
 | Status | Meaning | Notes hold |
 | --- | --- | --- |
-| `open` | Not started | Nothing, or what it needs first |
+| `open` | Not started | Nothing, or what it needs first. The st-spec-all skill writes `Spec approved; design next`, or for a task that needs none `No spec: Trivial, <criterion>` or `No spec: <why>`, and reads the `No spec` prefix on its next run. |
 | `in progress` | Being worked on | What is in progress, such as the slice |
 | `blocked` | Can't move until the customer decides or supplies something | What would unblock it |
 | `awaiting test YYYY-MM-DD` | Code done, reviewed, and its Lasting Changes applied; only checks left for the customer's test pass remain. The date is when it started waiting. | How many checks, in `docs/manual-tests/next-pass.md` |
@@ -48,7 +48,7 @@ The current task is the first row in the current phase that is `in progress`, or
 
 ## Changes
 
-Adding tasks and phases needs the customer's approval; ask in one line as the work comes up, never as a wrap-up list: "I noticed X needs doing — want me to add it?" Changing a task's status or Notes needs no approval.
+Adding tasks and phases needs the customer's approval; ask in one line as the work comes up, never as a wrap-up list: "I noticed X needs doing — want me to add it?" Changing a task's status or Notes needs no approval, and neither does adding a bug task that meets the bar in Leftovers in `.steel-thread/framework/reviews.md`; tell the customer in the task's finish summary.
 
 - **Add a task:** add its row to the phase it serves, in priority order: after the open tasks of the same or higher priority, before lower ones, with status `open`. A task belongs to exactly one phase. Before adding, check that no unfinished task already covers it.
 - **Start a task:** set it to `in progress`, with what is in progress in Notes. Keep the very next step there as the work moves, since it is what a returning session resumes from.

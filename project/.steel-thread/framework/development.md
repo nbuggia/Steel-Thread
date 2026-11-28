@@ -21,12 +21,12 @@ A step is skipped only when the task's rigor level or the rules below say so. Wh
 Most choices along the way are yours. The test: could the customer's answer reasonably differ from your recommendation, for a reason you can't see in the code and the docs? If not, decide.
 
 - **Decide and record:** names, where code lives, mechanisms, test shapes, and anything else you can choose well from the spec, the code, and CONVENTIONS.md. Record why in the document you're writing, or in the commit message. Don't ask, even when a task's Notes or a plan say to, unless the note gives a reason only the customer knows. Never write "ask the customer" into Notes or a plan for a choice like these.
-- **Decide and tell:** a clear-cut exception to a rule in CONVENTIONS.md, a new pattern that stays inside this task's code, or a small new dependency. Tell the customer in one line, with the reason, and keep working. Add it to the design's Lasting Changes as a CONVENTIONS.md row, so it outlasts the session; the customer approves all of them together when the task finishes (Step 6).
+- **Decide and tell:** an exception to a rule in CONVENTIONS.md, a change to a rule, a new pattern, or a new dependency. Keep one way to do each job, as `.steel-thread/framework/files/conventions.md` says. Tell the customer in one line, with the reason, and keep working. Add it to the design's Lasting Changes as a CONVENTIONS.md row, so it outlasts the session; it is written when the task finishes, and the finish summary lists it (Step 6).
 - **Ask, and stop that work:** a high-judgment decision, or critical input.
-  - **A high-judgment decision:** behavior users would notice that the spec doesn't settle; anything reverting a commit can't undo, such as stored data, a persisted format, or a change outside the repo; a tradeoff the customer cares about with no clear winner; a change to a rule in CONVENTIONS.md, or a new pattern other code will build on, such as a new place for state or a new way across a boundary; and anything outward-facing, such as pushing, publishing, or sending a message.
+  - **A high-judgment decision:** behavior users would notice that the spec doesn't settle; anything reverting a commit can't undo, such as stored data, a persisted format, or a change outside the repo; a tradeoff the customer cares about with no clear winner; and anything outward-facing, such as pushing, publishing, or sending a message.
   - **Critical input:** something only the customer has, such as a fact, an access, or an intent the spec leaves open, without which the next step would be a guess.
 
-When you ask, ask one question, give your recommendation, and keep working on anything that does not depend on the answer.
+When you ask, ask one question, give your recommendation, and keep working on anything that does not depend on the answer. Put it in terms of what changes for the customer and their users, not how the code works.
 
 ## Rigor Levels
 
@@ -69,7 +69,7 @@ A Trivial change skips every step below. For a bug, first write the reproducing 
 
 ## Step 1 — Spec
 
-**Produces:** `docs/work/T-NNN-<name>/spec.md`, the behavior delta. **Skip when:** the task is Trivial, or the change does not alter anything the product's users would notice: a refactor, an internal fix, a performance change with no visible effect. Use the st-spec skill.
+**Produces:** `docs/work/T-NNN-<name>/spec.md`, the behavior delta. **Skip when:** the task is Trivial, or the change does not alter anything the product's users would notice: a refactor, an internal fix, a performance change with no visible effect. Use the st-spec skill, or the st-spec-all skill to spec every unfinished task in one run.
 
 ## Step 2 — Prototype (optional)
 
@@ -101,7 +101,7 @@ A prototype answers a question, and it is thrown away. Its `README.md` starts wi
 Commit the work yourself, so the record never depends on someone remembering to: one commit for a Trivial change, one per slice (or for the whole design, if it has no slicing plan), one for the fixes from validation and the diff review, and one for the lasting documents and TASKS.md when the task is finished.
 
 - Stage only the files the work changed. Leave the customer's unrelated changes out; if a file holds both, ask before committing it.
-- Steel Thread's own files go in the next commit with the work, so they travel with the code: TASKS.md, `.steel-thread/review-log.md`, `.steel-thread/customizations.md`, and approved edits to PRD.md, CONTEXT.md, BACKLOG.md, DECISIONS.md, and CONVENTIONS.md. When the customer stops and only these have changed, commit them on their own: `Update Steel Thread files`.
+- Steel Thread's own files go in the next commit with the work, so they travel with the code: TASKS.md, `.steel-thread/review-log.md`, `.steel-thread/customizations.md`, approved edits to PRD.md, CONTEXT.md, BACKLOG.md, and DECISIONS.md, and edits to CONVENTIONS.md. When the customer stops and only these have changed, commit them on their own: `Update Steel Thread files`.
 - The first line names the change and cites the task ID. The body records the evidence: the tests added and that they pass, any drift from the design and why, and for a bug the cause and the reproducing test.
 - Commit on the current branch. Never push, amend, rebase, or rewrite history unless the customer asks, and follow CONTEXT.md's never-do rules.
 - In a project without version control, add the evidence to an Evidence section at the end of the design instead.

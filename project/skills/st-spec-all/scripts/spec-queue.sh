@@ -1,0 +1,157 @@
+#!/bin/sh
+# List every unfinished task in docs/TASKS.md with how far its spec and
+# prototype have got, and the next action for the st-spec-all skill.
+#
+#   sh spec-queue.sh [project-dir]
+#
+# Prints one tab-separated row per task, in TASKS.md order (phases in order,
+# rows in priority order), after a header row. Finished phases and tasks that
+# are done or dropped are left out. "-" means empty or not there.
+#
+# Columns: id, action, status, spec, open, prototype, design, folder, task, notes
+#
+#   spec, design   the status: line of spec.md and design.md, lowercased,
+#                  or "none"
+#   open           how many [NEEDS DECISION markers spec.md still has
+#   prototype      "none", "open" (README.md has no Answer yet), or "answered"
+#   action         past-spec   has a design, or is awaiting test: not this skill's
+#                  blocked     the task or its spec is blocked on the customer
+#                  done        the spec is Approved
+#                  no-spec     Notes start "No spec": judged not to need one
+#                              ("No spec: Trivial, ..." for a Trivial change)
+#                  prototype   a prototype is waiting for its answer
+#                  continue    a Draft spec to finish
+#                  assess      nothing yet: decide whether it needs a spec
+#
+# It only reads files. Work folders are found by task ID, never by search.
+
+set -eu
+
+ROOT=${1:-.}
+TASKS="$ROOT/docs/TASKS.md"
+if [ ! -f "$TASKS" ]; then
+  echo "No docs/TASKS.md in $ROOT" >&2
+  exit 1
+fi
+
+US=$(printf '\037')
+
+lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+
+# The first word of a document's frontmatter status: line, or "none".
+doc_status() {
+  if [ ! -f "$1" ]; then echo none; return; fi
+  s=$(awk '
+    NR == 1 { if ($0 != "---") exit; next }
+    $0 == "---" { exit }
+    /^status:/ { sub(/^status:[ \t]*/, ""); print; exit }
+  ' "$1")
+  set -- $s
+  lower "${1:-unknown}"
+}
+
+# Whether a prototype README's Answer section has anything in it, apart from
+# blank lines and HTML comments.
+answered() {
+  awk '
+    !a && /^#+[ \t]+Answer[ \t]*$/ { a = 1; match($0, /^#+/); lvl = RLENGTH; next }
+    a && /^#+[ \t]/ { match($0, /^#+/); if (RLENGTH <= lvl) exit; next }
+    a {
+      line = $0
+      if (c) {
+        q = index(line, "-->")
+        if (!q) next
+        c = 0; line = substr(line, q + 3)
+      }
+      while ((p = index(line, "<!--")) > 0) {
+        rest = substr(line, p + 4); q = index(rest, "-->")
+        if (q) line = substr(line, 1, p - 1) substr(rest, q + 3)
+        else { line = substr(line, 1, p - 1); c = 1 }
+      }
+      if (line ~ /[^ \t]/) found = 1
+    }
+    END { exit found ? 0 : 1 }
+  ' "$1"
+}
+
+# The task rows of unfinished phases, as phase, id, task, priority, status,
+# notes, separated by the unit separator so empty cells survive read.
+rows() {
+  US="$US" awk '
+    BEGIN { US = ENVIRON["US"] }
+    /^##[ \t]/ {
+      finished = index($0, "✓") > 0
+      next
+    }
+    /^\|[ \t]*T-[0-9]+[ \t]*\|/ {
+      if (finished) next
+      line = $0
+      gsub(/\\\|/, "\001", line)
+      n = split(line, c, "|")
+      notes = c[6]
+      for (i = 7; i < n; i++) notes = notes "|" c[i]
+      c[6] = notes
+      out = ""
+      for (i = 2; i <= 6; i++) {
+        gsub(/^[ \t]+/, "", c[i]); gsub(/[ \t]+$/, "", c[i])
+        gsub("\001", "|", c[i]); gsub(/\t/, " ", c[i])
+        out = out (i > 2 ? US : "") c[i]
+      }
+      print out
+    }
+  ' "$TASKS"
+}
+
+dash() { if [ -n "$1" ]; then printf '%s' "$1"; else printf -- '-'; fi; }
+
+printf 'id\taction\tstatus\tspec\topen\tprototype\tdesign\tfolder\ttask\tnotes\n'
+
+rows | while IFS="$US" read -r id title priority status notes; do
+  case $(lower "$status") in
+    done*|dropped*) continue ;;
+  esac
+
+  folder=
+  for d in "$ROOT/docs/work/$id" "$ROOT/docs/work/$id"-*; do
+    if [ -d "$d" ]; then folder=$d; break; fi
+  done
+
+  spec=none design=none prototype=none open=0
+  if [ -n "$folder" ]; then
+    spec=$(doc_status "$folder/spec.md")
+    design=$(doc_status "$folder/design.md")
+    if [ -f "$folder/spec.md" ]; then
+      open=$(grep -c '\[NEEDS DECISION' "$folder/spec.md" || true)
+    fi
+    if [ -f "$folder/prototype/README.md" ]; then
+      if answered "$folder/prototype/README.md"; then prototype=answered; else prototype=open; fi
+    elif [ -d "$folder/prototype" ]; then
+      prototype=open
+    fi
+  fi
+
+  lstatus=$(lower "$status")
+  lnotes=$(lower "$notes")
+  if [ "$design" != none ]; then action=past-spec
+  else case $lstatus in
+    "awaiting test"*) action=past-spec ;;
+    blocked*) action=blocked ;;
+    *)
+      if [ "$spec" = blocked ]; then action=blocked
+      elif [ "$prototype" = open ]; then action=prototype
+      elif [ "$spec" = approved ]; then action=done
+      elif [ "$spec" != none ]; then action=continue
+      else case $lnotes in
+        "no spec"*) action=no-spec ;;
+        *) action=assess ;;
+      esac
+      fi ;;
+  esac
+  fi
+
+  rel=
+  [ -n "$folder" ] && rel=${folder#"$ROOT/"}
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$id" "$action" "$status" "$spec" "$open" "$prototype" "$design" \
+    "$(dash "$rel")" "$title" "$(dash "$notes")"
+done

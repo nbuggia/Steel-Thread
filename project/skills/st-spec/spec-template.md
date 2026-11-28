@@ -110,6 +110,6 @@ E.1 WHEN \[condition\] THE SYSTEM SHALL \[behavior\].
 
 ## 15. Reviewer Ideas
 
-\[Optional. Ideas the spec review raised that the spec doesn't ask for, at most three per review. Nothing here is built in this task. When the task finishes, the customer sees them in one line each, and only the ones they pick go to BACKLOG.md.\]
+\[Optional. Ideas the spec review raised that the spec doesn't ask for, at most one per review, and only one users would notice. Nothing here is built in this task. When the task finishes, Leftovers in `.steel-thread/framework/reviews.md` settles each one.\]
 
 - \[idea\] — \[Pass N\]

@@ -30,12 +30,12 @@ Find where the work fails the standard in `reviews.md`: a spec rule or limit, a 
 
 - Does it do what each spec rule says, including its limits and edge cases?
 - Does it break a promise other code, systems, or users' files rely on?
-- Does it follow the rules in CONVENTIONS.md, the patterns the surrounding code uses, and Active decisions? A departure needs a stated reason. A new pattern the customer hasn't agreed is a finding, and so is code copied from a place that breaks a rule.
+- Does it follow the rules in CONVENTIONS.md, the patterns the surrounding code uses, and Active decisions? A departure needs a stated reason. A second way to do a job the code already does is a finding, unless every use moves to it in this change or a task does; so is code copied from a place that breaks a rule.
 - Where does it crash, lose data, or give a wrong answer, and what steps get it there?
 - Do the tests prove the behavior, or would they pass if it were broken?
 - For a bug diagnosis: does the cause explain every symptom?
 
-Do not look for what the work could also do. An extra case, option, or guard the spec doesn't ask for is not a finding. If you would argue for one anyway, list it as an IDEA, at most three.
+Do not look for what the work could also do. An extra case, option, or guard the spec doesn't ask for is not a finding. If you would argue for one anyway, and users would notice it, list it as an IDEA, at most one.
 
 ## Step 4 — Severity and verdict
 

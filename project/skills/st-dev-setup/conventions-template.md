@@ -1,6 +1,6 @@
 # Conventions
 
-\[The patterns a change here follows, and why. Format and rules: `.steel-thread/framework/files/conventions.md`. Changes are approved by the customer: some before code uses them, the rest when the task finishes. Leave out any section with nothing in it.\]
+\[The patterns a change here follows, and why. Format and rules: `.steel-thread/framework/files/conventions.md`. The agent keeps it and tells the customer about each change. Leave out any section with nothing in it.\]
 
 ## Changelog
 
