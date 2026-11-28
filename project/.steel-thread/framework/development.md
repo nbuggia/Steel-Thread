@@ -10,18 +10,23 @@ The flow is:
 spec → prototype (optional) → tech design → slicing plan (complex designs only) → tests → code → close
 ```
 
-Each step produces one document, and the next step reads it. Move through the steps on your own: a document's review is its gate, not the customer. When a step finishes, tell the customer in one line what it produced and keep going.
-
-Stop for the customer only when the work is blocked, for one of two reasons:
-
-- **A high-judgment decision.** The choice is hard to reverse, changes what users would notice in a way the spec does not settle, or trades off things the customer cares about with no clear winner. A choice you can make well from the spec, the code, and the project's conventions is not one of these; make it and record why.
-- **Critical input.** Something only the customer can supply, such as a fact, an access, or an intent the spec leaves open, without which the next step would be a guess.
-
-When you stop, ask one question, give your recommendation, and keep working on anything that does not depend on the answer.
+Each step produces one document, and the next step reads it. Move through the steps on your own: a document's review is its gate, not the customer. When a step finishes, tell the customer in one line what it produced and keep going. Stop for the customer only as Who Decides below says.
 
 Before you create a work entry, write a planning document, or close a task, read `.steel-thread/framework/docs-layout.md`: where each document goes, the states a planning document moves through, and which lasting document holds what.
 
 A step is skipped only when the task's rigor level or the rules below say so. When you skip one, say which and why: "This is a Simple fix, so no slicing plan."
+
+## Who Decides
+
+Most choices along the way are yours. The test: could the customer's answer reasonably differ from your recommendation, for a reason you can't see in the code and the docs? If not, decide.
+
+- **Decide and record:** names, where code lives, mechanisms, test shapes, and anything else you can choose well from the spec, the code, and CONVENTIONS.md. Record why in the document you're writing, or in the commit message. Don't ask, even when a task's Notes or a plan say to, unless the note gives a reason only the customer knows. Never write "ask the customer" into Notes or a plan for a choice like these.
+- **Decide and tell:** a clear-cut exception to a rule in CONVENTIONS.md, a new pattern that stays inside this task's code, or a small new dependency. Tell the customer in one line, with the reason, and keep working. Add it to the design's Lasting Changes as a CONVENTIONS.md row, so it outlasts the session; the customer approves all of them together when the task finishes (Step 6).
+- **Ask, and stop that work:** a high-judgment decision, or critical input.
+  - **A high-judgment decision:** behavior users would notice that the spec doesn't settle; anything reverting a commit can't undo, such as stored data, a persisted format, or a change outside the repo; a tradeoff the customer cares about with no clear winner; a change to a rule in CONVENTIONS.md, or a new pattern other code will build on, such as a new place for state or a new way across a boundary; and anything outward-facing, such as pushing, publishing, or sending a message.
+  - **Critical input:** something only the customer has, such as a fact, an access, or an intent the spec leaves open, without which the next step would be a guess.
+
+When you ask, ask one question, give your recommendation, and keep working on anything that does not depend on the answer.
 
 ## Rigor Levels
 
@@ -39,7 +44,7 @@ Check the Trivial criteria first; they need no file reads, except to check a pro
 
 - A close call is Simple. Choosing Complex names its trigger: "Complex: it adds a field to the settings file."
 - **A change to a product rule is never Trivial, however small the edit.** It gets a task, and a spec that states the rule as it was and as it becomes. If it reverses a rule that was set on purpose, propose a DECISIONS.md entry too, so the old rule isn't restored by a later change.
-- Following the pattern the surrounding code uses, and the rules in `docs/engineering/CONVENTIONS.md`, is a sign a change is Simple, not a requirement. A Trivial change always follows them; needing a new pattern means it isn't Trivial. In a new project, the first change in an area sets the pattern, agreed with the customer and added to CONVENTIONS.md, rather than raising the level.
+- Following the pattern the surrounding code uses, and the rules in `docs/engineering/CONVENTIONS.md`, is a sign a change is Simple, not a requirement. A Trivial change always follows them; needing a new pattern means it isn't Trivial. In a new project, the first change in an area sets the pattern, as Who Decides says, rather than raising the level.
 - A bug with more than one independent cause is more than one task. Size each one.
 - **Re-size when the work shows the level was wrong,** in either direction, and say so: "This touches the export format, so it's Complex now." The steps the new level adds start from there. A Trivial change that grows gets a task and a work entry; a Simple design that grows is rewritten from the Complex template.
 
@@ -89,7 +94,7 @@ A prototype answers a question, and it is thrown away. Its `README.md` starts wi
 
 ## Step 6 — Finish
 
-**Produces:** the design's Lasting Changes, applied to the lasting documents, and the task marked done, or awaiting test when checks are left for the customer's test pass. **Skip when:** the task is Trivial, or has no work entry. Follow Finish the task in the st-verify skill as soon as the diff review is clean. A task with a work entry is not done until its Lasting Changes are applied and its test-pass checks have passed.
+**Produces:** the design's Lasting Changes, applied to the lasting documents, with the customer's one approval for their files, and the task marked done, or awaiting test when checks are left for the customer's test pass. **Skip when:** the task is Trivial, or has no work entry. Follow Finish the task in the st-verify skill as soon as the diff review is clean. A task with a work entry is not done until its Lasting Changes are applied and its test-pass checks have passed.
 
 ## Commits
 

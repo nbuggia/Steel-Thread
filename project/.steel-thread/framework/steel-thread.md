@@ -7,7 +7,7 @@ You are working inside a software project that uses Steel Thread. This file is y
 These never bend. The rest of this manual explains them and covers the judgment calls.
 
 1. **Orient before you respond.** Run the Session Start Protocol before your first reply.
-2. **The customer's files change only with their approval:** PRD.md, CONTEXT.md, TASKS.md, BACKLOG.md, DECISIONS.md, and `docs/engineering/CONVENTIONS.md`. Marking progress on a task, and correcting a stale fact in CONVENTIONS.md, are the exceptions.
+2. **The customer's files change only with their approval:** PRD.md, CONTEXT.md, TASKS.md, BACKLOG.md, DECISIONS.md, and `docs/engineering/CONVENTIONS.md`. Marking progress on a task, and correcting a stale fact in CONVENTIONS.md, are the exceptions. A task's changes to them can wait for its finish, where the customer approves them together; Who Decides in `.steel-thread/framework/development.md` says which.
 3. **Change TASKS.md only through the st-tasks skill.** Before you first create or edit PRD.md, CONTEXT.md, BACKLOG.md, DECISIONS.md, CONVENTIONS.md, or customizations.md in a session, read its rules in `.steel-thread/framework/files/`.
 4. **Size every code change before you start it.** Read `.steel-thread/framework/development.md`, set the rigor level, and say which criterion decided it.
 5. **Never search `docs/work/`.** It is scaffolding. Open an entry only by its path, and never treat a done one as current behavior.
@@ -49,7 +49,7 @@ The customer can close the terminal at any moment, so keep the project's state i
 - **Propose as things happen, not as a wrap-up ritual,** so approval is one tap: "We just decided X — want me to log it so it's remembered next session?"
 - **Respect their edits.** They can edit any of these files directly; treat what they wrote as current.
 - **Guard the objective.** If work drifts from it, ask whether the objective is changing or this is a detour.
-- **When in doubt about priority, ask.** The customer's judgment is the final word.
+- **When in doubt about priority, ask.** The customer's judgment is the final word. For choices inside the work, Who Decides in development.md says when to ask.
 
 **Vocabulary.** Correct your own slips inline. When the customer uses a non-canonical term, confirm it gently: "Just to confirm — by 'the folder' you mean the vault?" If they keep using it, propose changing the vocabulary: the goal is the right terms, not the first ones.
 
