@@ -250,32 +250,7 @@ fi
 #    ignores the file itself. Planning docs stay committed but out of
 #    agents' searches; the rule in AGENTS.md covers agents that don't use it.
 IGNORE="$DEST/.ignore"
-WORK_LINE=docs/specs/
-
-# Before 0.30.0 the work entries lived in docs/work/. Move them, and the
-# paths to them that TASKS.md Notes and .ignore hold.
-if [ -d "$DEST/docs/work" ]; then
-  if [ -e "$DEST/docs/specs" ]; then
-    echo "  skipped moving docs/work/: docs/specs/ already exists." >&2
-    echo "  Move the work entries into docs/specs/ by hand." >&2
-  else
-    if git -C "$DEST" ls-files --error-unmatch docs/work >/dev/null 2>&1; then
-      git -C "$DEST" mv docs/work docs/specs
-    else
-      mv "$DEST/docs/work" "$DEST/docs/specs"
-    fi
-    echo "  moved docs/work/ to docs/specs/"
-    for f in "$DEST/docs/TASKS.md" "$IGNORE"; do
-      if [ -f "$f" ] && grep -q 'docs/work' "$f"; then
-        tmp=$(mktemp)
-        sed 's#docs/work\([/ |`]\)#docs/specs\1#g; s#docs/work$#docs/specs#' "$f" > "$tmp"
-        cat "$tmp" > "$f"; rm -f "$tmp"
-        echo "  updated docs/work paths in ${f#"$DEST/"}"
-      fi
-    done
-  fi
-fi
-
+WORK_LINE=docs/work/
 if [ ! -f "$IGNORE" ]; then
   printf '%s\n' "$WORK_LINE" > "$IGNORE"
   echo "  installed .ignore"

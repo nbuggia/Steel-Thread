@@ -41,7 +41,7 @@ Status is exactly one of these values:
 | `in progress` | Being worked on | What is in progress, such as the slice |
 | `blocked` | Can't move until the customer decides or supplies something | What would unblock it |
 | `awaiting test YYYY-MM-DD` | Code done, reviewed, and its Lasting Changes applied; only checks left for the customer's test pass remain. The date is when it started waiting. | How many checks, in `docs/manual-tests/next-pass.md` |
-| `done YYYY-MM-DD` | Finished | The task's last code commit, if the project uses version control, and any D- and FM- IDs it added. Never a path into `docs/specs/`. |
+| `done YYYY-MM-DD` | Finished | The task's last code commit, if the project uses version control, and any D- and FM- IDs it added. Never a path into `docs/work/`. |
 | `dropped YYYY-MM-DD` | No longer matters | Why |
 
 The current task is the first row in the current phase that is `in progress`, or else the first that is `open`. Blocked and awaiting-test tasks are skipped: neither has work the agent can do.
@@ -55,7 +55,7 @@ Adding tasks and phases needs the customer's approval; ask in one line as the wo
 - **Block a task:** set it to `blocked`, with what would unblock it in Notes. **Unblock:** set it back to `open` or `in progress`, and say which decision or event cleared it.
 - **Wait for a test pass:** set it to `awaiting test` with today's date, when the st-verify skill leaves checks for the customer's test pass.
 - **Finish a task:** set it to `done` with today's date, and replace Notes with what the task produced.
-  - A task that has a work entry (`docs/specs/T-NNN-*/`) is finished only once its design's Lasting Changes are applied and its test-pass checks have passed. If they haven't, use the st-verify skill first, which comes back here.
+  - A task that has a work entry (`docs/work/T-NNN-*/`) is finished only once its design's Lasting Changes are applied and its test-pass checks have passed. If they haven't, use the st-verify skill first, which comes back here.
   - A Trivial change (see Rigor Levels in development.md) needs no task; its commit is the record, so don't propose one. If it already has a task, that task is finished when its work is, as is any other task with no work entry.
 - **Drop a task:** set it to `dropped` with today's date, and say why in Notes.
 - **Reprioritize:** change the priority or move the row within its phase. The customer can also reorder by editing the file; treat what they wrote as current.

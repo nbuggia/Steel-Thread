@@ -14,7 +14,7 @@ docs/
   manual-tests/                 ← human-run checks, by product area
     <area>.md
     next-pass.md                ← checks waiting for the customer's next test pass
-  specs/                        ← scaffolding, never searched: one folder per task
+  work/                         ← scaffolding, never searched: one folder per task
     T-014-first-save-filename/
       spec.md                   ← the behavior delta
       prototype/
@@ -49,15 +49,15 @@ Rules:
 
 - A work entry is named after its task in TASKS.md: `T-NNN-<short-name>`. Every work entry has a task; propose one with the st-tasks skill if it doesn't.
 - A work entry is always a folder, even when it holds a single document, so adding a second one never moves the first.
-- `docs/specs/` holds every task's work entry, open and done. Finishing a task leaves its folder in place.
-- Never search `docs/specs/`. It is scaffolding, and the installer lists it in `.ignore` so search tools skip it. Open an entry only by its path: the open task you are working on, or a done one for history — why something was built the way it was, when DECISIONS.md and the lasting documents don't say, or when the customer asks. Never use a done entry as current behavior; current behavior is in the code, the tests, and the lasting documents.
-- Nothing lasting links into `docs/specs/`: no code comment, test, lasting document, or done task. Cite a task ID, D-NNN, FM-NNN, or commit instead. Until a task is done, its Notes in TASKS.md may name its folder.
+- `docs/work/` holds every task's work entry, open and done. Finishing a task leaves its folder in place.
+- Never search `docs/work/`. It is scaffolding, and the installer lists it in `.ignore` so search tools skip it. Open an entry only by its path: the open task you are working on, or a done one for history — why something was built the way it was, when DECISIONS.md and the lasting documents don't say, or when the customer asks. Never use a done entry as current behavior; current behavior is in the code, the tests, and the lasting documents.
+- Nothing lasting links into `docs/work/`: no code comment, test, lasting document, or done task. Cite a task ID, D-NNN, FM-NNN, or commit instead. Until a task is done, its Notes in TASKS.md may name its folder.
 
 ## Planning Docs Are Scaffolding
 
 **Planning docs are inputs to one task. When the task is done, everything the next change needs is in the code, the tests, and the lasting documents.** From then on, nothing relies on or links to that task's planning docs; they are kept only as history.
 
-The planning docs are a task's spec, prototype, tech design, and slicing plan, with their review findings. While the task is open they can be rewritten freely: there is no history to keep, because none of them is a record. The design's Lasting Changes list everything that lasts; finishing the task applies them, and leaves the folder in `docs/specs/` as history.
+The planning docs are a task's spec, prototype, tech design, and slicing plan, with their review findings. While the task is open they can be rewritten freely: there is no history to keep, because none of them is a record. The design's Lasting Changes list everything that lasts; finishing the task applies them, and leaves the folder in `docs/work/` as history.
 
 Behavior is intended or accidental:
 

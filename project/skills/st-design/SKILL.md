@@ -5,7 +5,7 @@ description: Create a technical design before it is implemented, at the rigor le
 
 # Create Tech Design
 
-This is step 3 of `.steel-thread/framework/development.md`. This file describes the process; the rigor level you pick in step 1 decides which template you fill in. Every design belongs to one task in TASKS.md, and goes in that task's folder in `docs/specs/`. List what must outlast it in its Lasting Changes section, which the st-verify skill applies when the task is finished.
+This is step 3 of `.steel-thread/framework/development.md`. This file describes the process; the rigor level you pick in step 1 decides which template you fill in. Every design belongs to one task in TASKS.md, and goes in that task's folder in `docs/work/`. List what must outlast it in its Lasting Changes section, which the st-verify skill applies when the task is finished.
 
 ## 1. Rigor Level
 
@@ -15,8 +15,8 @@ Write the rigor level into the output file's frontmatter. A Complex design also 
 
 | Rigor level | Template | Where it's saved |
 | --- | --- | --- |
-| Simple | `templates/simple-tech-design-template.md` | `docs/specs/T-NNN-<name>/design.md` |
-| Complex | `templates/complex-tech-design-template.md` | `docs/specs/T-NNN-<name>/design.md` |
+| Simple | `templates/simple-tech-design-template.md` | `docs/work/T-NNN-<name>/design.md` |
+| Complex | `templates/complex-tech-design-template.md` | `docs/work/T-NNN-<name>/design.md` |
 
 If partway through you find the change needs Complex rigor, re-size it as development.md says, and rewrite `design.md` from the Complex template.
 

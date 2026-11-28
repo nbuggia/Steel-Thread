@@ -40,12 +40,12 @@ This is step 6. **Skip when:** the task is Trivial, or has no work entry. A task
 
 1. **Apply the Lasting Changes.** Write each row of the design's Lasting Changes into the document it names, describing what was actually built. Create what doesn't exist yet: CONTRACTS.md from st-dev-setup's `contracts-template.md`, or the feature's PRD section in the format `.steel-thread/framework/files/prd.md` gives. Nothing else from the planning docs needs saving: the spec's rules already live in the tests and manual tests you just validated, and the evidence is in the commit messages.
 2. **Get one approval.** The engineering docs are yours to update, except CONVENTIONS.md. PRD.md, BACKLOG.md, DECISIONS.md, and CONVENTIONS.md are the customer's: propose all of this task's changes to them, and any row you'd drop, in one message. That includes each exception and pattern you told them about as you worked; one they reject becomes a task to rework the code, proposed with the st-tasks skill.
-3. **Check for links.** Search the project, outside `docs/specs/`, `.steel-thread/`, and the agent's skills folder, for `docs/specs` and this entry's folder name. Code, tests, lasting documents, and TASKS.md cite a task ID, D-NNN, FM-NNN, or commit instead.
+3. **Check for links.** Search the project, outside `docs/work/`, `.steel-thread/`, and the agent's skills folder, for `docs/work` and this entry's folder name. Code, tests, lasting documents, and TASKS.md cite a task ID, D-NNN, FM-NNN, or commit instead.
 4. **Queue the checks left for the customer,** if any (see below), in `docs/manual-tests/next-pass.md`, creating it from `next-pass-template.md` in this skill's folder if needed: one section for this task, one line per check.
 5. **Mark the task** with the st-tasks skill: `awaiting test`, with the number of checks in Notes, if step 4 queued any; otherwise `done`, citing the task's last code commit, if the project uses version control, and the D- and FM- IDs the task added. Commit the lasting documents, next-pass.md, and TASKS.md (Commits in development.md).
 6. **Tell the customer** in a few lines what changed in the lasting documents, what went to BACKLOG.md, and which checks wait for their test pass. If the task's reviews listed ideas, in the spec's Reviewer Ideas or as IDEA rows in the design's Reviewer Feedback table, show them one line each and ask which, if any, go to BACKLOG.md; add only those. Then use the st-whats-next skill to recommend the next task.
 
-The work entry stays in `docs/specs/` as history.
+The work entry stays in `docs/work/` as history.
 
 ### Checks left for the customer
 
