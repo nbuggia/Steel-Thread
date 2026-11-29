@@ -63,7 +63,7 @@ List the Lasting Changes: what this task adds to the lasting documents, each wit
 
 Choose the test points: where the change will be tested, preferring existing test points to new ones, and the highest-level one that can prove the behavior. Fewer is better. Each names the spec rules it proves, such as B.2, E.1, or a limit, and every rule needs a test point or a manual test. The st-verify skill writes the tests against these and nowhere else.
 
-Design for testability. Testable means each operation in the Operation table has a test that goes through the real boundary it crosses: an integration test, as development.md describes in step 5. A unit test with that boundary faked doesn't count. If a boundary can't be tested that way, treat it as a design problem: reshape the design so it can be, or record a manual check and the reason.
+Design for testability. Testable means each operation in the Operation table has a test that goes through the real boundary it crosses: an integration test, as development.md describes in step 5. A unit test with that boundary faked doesn't count. If a boundary can't be tested that way, treat it as a design problem: reshape the design so it can be, or record a manual check and the reason. For each operation that crosses a boundary, also name the existing UI or integration test that already exercises that path end to end, or write "none, because…"; a new low-level test can pass while the path users take still breaks.
 
 Scope can still change while you draft. If an edge case turns up that costs more than the rest of the design combined, propose narrowing it the same way as in §2. The simplification takes effect only if the user accepts it.
 
@@ -115,7 +115,7 @@ A Complex design is **not** ready for implementation if any of these are true:
 
 - A core guarantee has no concrete mechanism, or no defined linearization point.
 - An operation is missing its caller, registration, consumer, restore/cleanup step, or a test.
-- An operation that crosses a boundary has no integration test, or a manual check recorded with its reason.
+- An operation that crosses a boundary has no integration test, or a manual check recorded with its reason, or doesn't name the existing end-to-end test that covers its path, or "none, because…".
 - The scope hasn't been settled: a requirement that drives most of the cost was never questioned.
 - A major claim about the source code hasn't actually been verified.
 - This is a bug fix and it's missing its reproduction proof.

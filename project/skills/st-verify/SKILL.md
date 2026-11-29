@@ -17,7 +17,7 @@ Write the code your own way. This skill adds the checks before, between, and aft
 
 ## After the last slice
 
-**Validate against the spec and design.** Run the full suite, unless TESTING.md leaves it to CI. List every commitment: each spec rule, limit, edge case, and contract, and each design decision a reviewer would check, such as a boundary or a persisted format. For each one, confirm the code does it, from a passing test that exercises it or from the code path itself; a test's name alone is not proof. For each mismatch:
+**Validate against the spec and design.** Run every suite TESTING.md lists, not only the checks for the areas the change touched, unless TESTING.md leaves one to CI. Name each suite you ran, and each you skipped with why, in the task's finish commit (step 6 of Finish the task). List every commitment: each spec rule, limit, edge case, and contract, and each design decision a reviewer would check, such as a boundary or a persisted format. For each one, confirm the code does it, from a passing test that exercises it or from the code path itself; a test's name alone is not proof. For each mismatch:
 
 - **Fix the code** when the spec is right. That is yours to do.
 - **Fix the spec** when the implementation found something better, or the rule was wrong. A change users would notice is a high-judgment decision: put every such mismatch to the customer in one message, with your recommendation. Revise the spec, and send it back through review only if a use case changed.
@@ -44,7 +44,7 @@ This is step 6. **Skip when:** the task is Trivial, or has no work entry. A task
 4. **Check for links.** Search the project, outside `docs/work/`, `.steel-thread/`, and the agent's skills folder, for `docs/work` and this entry's folder name. Code, tests, lasting documents, and TASKS.md cite a task ID, D-NNN, FM-NNN, or commit instead.
 5. **Queue the checks left for the customer,** if any (see below), in `docs/manual-tests/next-pass.md`, creating it from `next-pass-template.md` in this skill's folder if needed: one section for this task, one line per check.
 6. **Mark the task** with the st-tasks skill: `awaiting test`, with the number of checks in Notes, if step 5 queued any; otherwise `done`, citing the task's last code commit, if the project uses version control, and the D- and FM- IDs the task added. Commit the lasting documents, next-pass.md, and TASKS.md (Commits in development.md).
-7. **Tell the customer** in a few lines what changed in the lasting documents, each CONVENTIONS.md change among them, what went to BACKLOG.md, any bug tasks step 2 added, and which checks wait for their test pass. If they object to a CONVENTIONS.md change, propose a task to rework the code with the st-tasks skill. Then use the st-whats-next skill to recommend the next task.
+7. **Tell the customer** in a few lines what changed in the lasting documents, each CONVENTIONS.md change among them, what went to BACKLOG.md, any bug tasks step 2 added, any suite you skipped and why, and which checks wait for their test pass. If they object to a CONVENTIONS.md change, propose a task to rework the code with the st-tasks skill. Then use the st-whats-next skill to recommend the next task.
 
 The work entry stays in `docs/work/` as history.
 

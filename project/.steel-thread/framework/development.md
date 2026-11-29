@@ -127,7 +127,7 @@ Choose the kind of test by what it has to prove:
 
 - Test what the code does from the outside, never how it does it. A test that breaks during a refactor that changes no behavior is a bad test.
 - Each use case gets at least one automated UI or integration test. Unit tests alone do not prove a use case works.
-- Follow the project's `docs/engineering/TESTING.md` for tools and commands, and for its validation order: which checks a change runs, and when the full suite runs. If it does not exist, propose creating it the first time you write a test, with the commands that run each kind.
+- Follow the project's `docs/engineering/TESTING.md` for tools and commands, and for its validation order: which checks a change runs as it's written. Before a task finishes, every suite TESTING.md lists runs, not only those for the areas the change touched. If it does not exist, propose creating it the first time you write a test, with the commands that run each kind.
 - When automated testing can't reach a behavior, add a step to its product area's manual test in `docs/manual-tests/<area>.md`, from st-dev-setup's `manual-test-template.md`, instead of skipping the check. Without one, that behavior has no lasting home.
 - Run every check you can. A check you can't run, or one TESTING.md or the customer leaves for their test pass, waits in `docs/manual-tests/next-pass.md`, and the task waits as `awaiting test` until it passes (see the st-verify skill). Never mark a task done with checks that haven't run.
 

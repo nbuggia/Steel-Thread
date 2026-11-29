@@ -23,6 +23,8 @@ date created: YYYY-MM-DD
 | --- | --- | --- |
 |  |  |  |
 
+\[For each operation that crosses a boundary, such as a file save or an IPC call, add a row for the existing UI or integration test that already covers that path end to end, or write "none, because…".\]
+
 ## Risks
 
 \[Only the failure modes from COMMON-FAILURE-MODES.md that apply, and how the change handles each. Remove this section if none apply.\]
