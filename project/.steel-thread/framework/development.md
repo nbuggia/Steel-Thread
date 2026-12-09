@@ -23,7 +23,7 @@ Most choices along the way are yours. The test: could the customer's answer reas
 - **Decide and record:** names, where code lives, mechanisms, test shapes, and anything else you can choose well from the spec, the code, and CONVENTIONS.md. Record why in the document you're writing, or in the commit message. Don't ask, even when a task's Notes or a plan say to, unless the note gives a reason only the customer knows. Never write "ask the customer" into Notes or a plan for a choice like these.
 - **Decide and tell:** an exception to a rule in CONVENTIONS.md, a change to a rule, a new pattern, or a new dependency. Keep one way to do each job, as `.steel-thread/framework/files/conventions.md` says. Tell the customer in one line, with the reason, and keep working. Add it to the design's Lasting Changes as a CONVENTIONS.md row, so it outlasts the session; it is written when the task finishes, and the finish summary lists it (Step 6).
 - **Ask, and stop that work:** a high-judgment decision, or critical input.
-  - **A high-judgment decision:** behavior users would notice that the spec doesn't settle; anything reverting a commit can't undo, such as stored data, a persisted format, or a change outside the repo; a tradeoff the customer cares about with no clear winner; and anything outward-facing, such as pushing, publishing, or sending a message.
+  - **A high-judgment decision:** behavior users would notice that the spec doesn't settle; anything reverting a commit can't undo, such as stored data, a persisted format, or a change outside the repo; a tradeoff the customer cares about with no clear winner; and anything outward-facing, such as publishing or sending a message. Pushing your own commits is not one: Commits says when to push.
   - **Critical input:** something only the customer has, such as a fact, an access, or an intent the spec leaves open, without which the next step would be a guess.
 
 When you ask, ask one question, give your recommendation, and keep working on anything that does not depend on the answer. Put it in terms of what changes for the customer and their users, not how the code works.
@@ -75,8 +75,10 @@ A Trivial change skips every step below. For a bug, first write the reproducing 
 
 **Produces:** `docs/work/T-NNN-<name>/prototype/`. **Build one when:** the feature creates new UI; the feature is novel and the spec can't yet say how it should behave; a complex system has more than one plausible design approach; or a technical assumption needs proof before design, such as an OS behavior, a library's limits, or a performance ceiling. **Consider one when:** the feature changes existing UI. **Skip when:** there is no UI and every behavior and technical assumption is already settled.
 
-A prototype answers a question, and it is thrown away. Its `README.md` starts with Question and Answer sections. Write the question before building it and the answer when it is done. If the answer settles an approach for the whole product, not just this feature, propose a DECISIONS.md entry.
+A prototype answers a question. Its `README.md` starts with Question and Answer sections. Write the question before building it and the answer when it is done. If the answer settles an approach for the whole product, not just this feature, propose a DECISIONS.md entry.
 
+- **Keep it when it is done.** Never delete a prototype, or the options you didn't pick: they hold ideas worth coming back to.
+- **Keep it out of the product's code.** Build it self-contained, inside its prototype folder, even when that means copying or stubbing parts of the product. Only when the question can't be answered outside the product's code, build it on its own branch, `prototype/T-NNN-<name>`, which is never merged, and name the branch in the README. Change the product's code on the main branch only when neither works, and ask the customer first.
 - **UI prototypes:** a single self-contained HTML file. When the layout is uncertain, build two or three options side by side and pick the one that best fits the spec, saying why. Ask the customer only when the options trade off something the spec does not settle. Copy the chosen option's visible decisions (sizes, states, wording) into the spec's UI section.
 - **Technical prototypes (spikes):** the smallest code that proves or disproves the assumption. It never becomes production code; the tech design cites its result.
 
@@ -103,7 +105,8 @@ Commit the work yourself, so the record never depends on someone remembering to:
 - Stage only the files the work changed. Leave the customer's unrelated changes out; if a file holds both, ask before committing it.
 - Steel Thread's own files go in the next commit with the work, so they travel with the code: TASKS.md, `.steel-thread/review-log.md`, `.steel-thread/customizations.md`, approved edits to PRD.md, CONTEXT.md, BACKLOG.md, and DECISIONS.md, and edits to CONVENTIONS.md. When the customer stops and only these have changed, commit them on their own: `Update Steel Thread files`.
 - The first line names the change and cites the task ID. The body records the evidence: the tests added and that they pass, any drift from the design and why, and for a bug the cause and the reproducing test.
-- Commit on the current branch. Never push, amend, rebase, or rewrite history unless the customer asks, and follow CONTEXT.md's never-do rules.
+- Commit on the current branch, except for a prototype's own branch (step 2). Never amend, rebase, or rewrite history unless the customer asks, and follow CONTEXT.md's never-do rules.
+- Push after every commit, so the work is never only on this machine. Push the branch you committed to; if it has no upstream yet, set one on the project's remote. Skip the push when the project has no remote or CONTEXT.md says never to push that branch. If the push is rejected, stop and tell the customer; never force-push, and never pull or merge to get past it without asking.
 - In a project without version control, add the evidence to an Evidence section at the end of the design instead.
 
 ## Code Comments
