@@ -55,7 +55,9 @@ Run an st-crit review unless step 1 classified this as a small change; then go s
 
 Revise the spec for each finding, or record it as an accepted risk, and review the revisions until the verdict is READY, at most three passes, as Passes in `.steel-thread/framework/reviews.md` says. A finding becomes a `[NEEDS DECISION]` marker only when it is a choice the customer has to make, not a reviewer's preference.
 
-A spec with open markers stays Draft and is blocked on them; ask the customer to resolve them together. Otherwise, set it to Approved and tell the customer in a few lines: the Summary, the rules that change, and what the review changed. If they want the whole feature's behavior, not just the change, give them the Current Behavior summary with this task's changes applied. Propose a DECISIONS.md entry for each rule that applies to the whole product rather than this feature, such as who the product is not for, the accessibility level, or how long data is kept. Then start the next step: the prototype if one is pending, otherwise the tech design.
+A spec with open markers stays Draft and is blocked on them; ask the customer to resolve them together. Otherwise, set it to Approved and tell the customer in a few lines: the Summary, the rules that change, and what the review changed. If they want the whole feature's behavior, not just the change, give them the Current Behavior summary with this task's changes applied. Propose a DECISIONS.md entry for each rule that applies to the whole product rather than this feature, such as who the product is not for, the accessibility level, or how long data is kept.
+
+Either way, Approved or blocked, commit the spec, its prototype if it has one, and TASKS.md, following Commits in `.steel-thread/framework/development.md`, with a first line like `T-014: Spec first-save filename`. Then, if it is Approved, start the next step: the prototype if one is pending, otherwise the tech design.
 
 ## Planning a release
 

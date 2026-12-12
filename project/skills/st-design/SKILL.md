@@ -129,6 +129,8 @@ A Complex design is **not** ready for implementation if any of these are true:
 
 When none of these is true: set the status to `Approved`, and make any provisional failure-mode/review-pattern edits final.
 
+Approved or still blocked, commit the design, its knowledge-base edits, and TASKS.md, following Commits in `.steel-thread/framework/development.md`, with a first line like `T-014: Design first-save filename`.
+
 When you finish, report: the rigor level and which selection criteria decided it, the files touched, how many review passes ran, the slice count, any knowledge-base changes, the Lasting Changes, open questions, the output file's line count, and either "ready" or the exact thing still blocking it.
 
 Evidence from implementation — the commit, the tests, manual checks, drift from the plan — goes in commit messages, not the design. If implementation shows the design is wrong, revise it in place and review what changed. If a Complex plan drifts during implementation, that's handled by `st-slice`, not here.

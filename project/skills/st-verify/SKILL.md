@@ -22,7 +22,7 @@ Write the code your own way. This skill adds the checks before, between, and aft
 - **Fix the code** when the spec is right. That is yours to do.
 - **Fix the spec** when the implementation found something better, or the rule was wrong. A change users would notice is a high-judgment decision: put every such mismatch to the customer in one message, with your recommendation. Revise the spec, and send it back through review only if a use case changed.
 
-**Review the diff.** Use the st-crit skill, as a senior reviewer for this stack, on the change's whole diff against its base, with the spec and design. Fix what it finds with the smallest change that resolves each finding, or settle it with the customer as above, re-run the checks for what changed, and commit the fixes. Then run a follow-up pass on the diff of the fixes alone, with the findings. Repeat until the verdict is READY, at most three passes, as Passes in `.steel-thread/framework/reviews.md` says.
+**Review the diff.** Use the st-crit skill, as a senior reviewer for this stack, on the change's whole diff against its base, with the spec and design. Fix what it finds with the smallest change that resolves each finding, or settle it with the customer as above, re-run the checks for what changed, and commit the fixes, following Commits in development.md. Then run a follow-up pass on the diff of the fixes alone, with the findings. Repeat until the verdict is READY, at most three passes, as Passes in `.steel-thread/framework/reviews.md` says.
 
 As each finding is resolved, append one line to `.steel-thread/review-log.md`, creating it if needed, so the customer can later see whether the review earns its cost. Record what happened, not whether it was worth it:
 

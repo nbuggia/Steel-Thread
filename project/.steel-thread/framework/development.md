@@ -75,7 +75,7 @@ A Trivial change skips every step below. For a bug, first write the reproducing 
 
 **Produces:** `docs/work/T-NNN-<name>/prototype/`. **Build one when:** the feature creates new UI; the feature is novel and the spec can't yet say how it should behave; a complex system has more than one plausible design approach; or a technical assumption needs proof before design, such as an OS behavior, a library's limits, or a performance ceiling. **Consider one when:** the feature changes existing UI. **Skip when:** there is no UI and every behavior and technical assumption is already settled.
 
-A prototype answers a question. Its `README.md` starts with Question and Answer sections. Write the question before building it and the answer when it is done. If the answer settles an approach for the whole product, not just this feature, propose a DECISIONS.md entry.
+A prototype answers a question. Its `README.md` starts with Question and Answer sections. Write the question before building it and the answer when it is done, then commit it, following Commits below. If the answer settles an approach for the whole product, not just this feature, propose a DECISIONS.md entry.
 
 - **Keep it when it is done.** Never delete a prototype, or the options you didn't pick: they hold ideas worth coming back to.
 - **Keep it out of the product's code.** Build it self-contained, inside its prototype folder, even when that means copying or stubbing parts of the product. Only when the question can't be answered outside the product's code, build it on its own branch, `prototype/T-NNN-<name>`, which is never merged, and name the branch in the README. Change the product's code on the main branch only when neither works, and ask the customer first.
@@ -100,7 +100,7 @@ A prototype answers a question. Its `README.md` starts with Question and Answer 
 
 ## Commits
 
-Commit the work yourself, so the record never depends on someone remembering to: one commit for a Trivial change, one per slice (or for the whole design, if it has no slicing plan), one for the fixes from validation and the diff review, and one for the lasting documents and TASKS.md when the task is finished.
+Commit the work yourself, so the record never depends on someone remembering to: one commit each time a planning document settles (a spec, tech design, or slicing plan reaching Approved or Blocked, or a prototype getting its Answer), one for a Trivial change, one per slice (or for the whole design, if it has no slicing plan), one for the fixes from validation and the diff review, and one for the lasting documents and TASKS.md when the task is finished.
 
 - Stage only the files the work changed. Leave the customer's unrelated changes out; if a file holds both, ask before committing it.
 - Steel Thread's own files go in the next commit with the work, so they travel with the code: TASKS.md, `.steel-thread/review-log.md`, `.steel-thread/customizations.md`, approved edits to PRD.md, CONTEXT.md, BACKLOG.md, and DECISIONS.md, and edits to CONVENTIONS.md. When the customer stops and only these have changed, commit them on their own: `Update Steel Thread files`.

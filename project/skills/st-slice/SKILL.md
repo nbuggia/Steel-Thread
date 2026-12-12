@@ -52,7 +52,7 @@ Decide each finding as Deciding Findings in `reviews.md` says. A later pass chec
 
 Build the dependency graph. Confirm Slice 1 starts from current state, every later slice consumes a concrete predecessor, no hidden future work is required, deferrals preserve demos, and order matches the design.
 
-Exit when every ready slice has a valid predecessor and demo, design findings are routed, and no applicable blocker remains. If a blocker remains, set the affected slice or plan to `Blocked` and record why. Report modified files, slice and review counts, rejected alternative, blockers/drift, readiness, and plan line count.
+Exit when every ready slice has a valid predecessor and demo, design findings are routed, and no applicable blocker remains. If a blocker remains, set the affected slice or plan to `Blocked` and record why. Approved or Blocked, commit the plan and TASKS.md, following Commits in `.steel-thread/framework/development.md`, with a first line like `T-014: Slice first-save filename`. Report modified files, slice and review counts, rejected alternative, blockers/drift, readiness, and plan line count.
 
 ## Checkpoints and drift
 
