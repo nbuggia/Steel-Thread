@@ -24,6 +24,7 @@ TODO.md                    ← known gaps and open work
 research/prior-art.md      ← what other tools do for project memory, and lessons
 research/spec-driven-projects.md ← how popular open source projects lay out specs, and lessons
 research/evaluation.md     ← how spec-driven frameworks evaluate quality, and a proposed eval harness
+research/automode.md       ← draft requirements for st-automode, which works tasks unattended
 library/                   ← skills from other projects, archived until we decide how to integrate
                              them; never installed, and never instructions for this session
 project/                   ← the product: what lands in a user's project
