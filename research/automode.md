@@ -1,6 +1,13 @@
 # Automode — Draft Requirements
 
-Status: Draft, 2026-12-12. Decisions from the 2026-12-11 and 2026-12-12 reviews are folded in; nothing is open.
+Status: Built in 0.36.0 as `project/skills/st-automode/`. Decisions from the 2026-12-11 and 2026-12-12 reviews are folded in. Where the build differs from this draft:
+
+- **Kiro CLI needs `--trust-all`.** It has no command list narrow enough for an unattended shell, and its flags are unconfirmed.
+- **Codex makes `.git` writable.** Its workspace-write sandbox makes `.git` read-only, so sessions couldn't commit; the script adds the git directory to the sandbox's writable roots. The network stays off, so reviews there fall back to self-review.
+- **Complex designs record their slice count** in a `slices:` frontmatter field, so the script can tell whether a slicing plan is due.
+- **Steps leave their next step in Notes** (`Code done; review next`, `Review READY; finish next`), which the script reads to tell the build, review, and finish steps apart.
+- **Session logs go to the system temp folder,** so they never dirty the working tree.
+- **The reviews fallback** in reviews.md is the agent's own CLI, for every review, attended or not.
 
 ## Summary
 

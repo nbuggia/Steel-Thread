@@ -54,6 +54,9 @@ project/                   ← the product: what lands in a user's project
                                 scripts/spec-queue.sh lists each task's spec state and next action
     st-design/                ← installed; tech design at a rigor level fitted to the change, with review passes
     st-slice/                 ← installed; splits a Complex design into thin vertical slices
+    st-automode/              ← installed; works the current phase's tasks unattended, one fresh agent
+                                session per step; scripts/automode.py drives it, and runs the
+                                project's deploy command when a task finishes
     st-verify/                ← installed; gates around the code: tests first, a commit per slice,
                                 validation against the spec, the diff review, finishing the task
                                 by applying the design's Lasting Changes, and the customer's test pass

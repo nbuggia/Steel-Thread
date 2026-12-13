@@ -1,0 +1,511 @@
+#!/usr/bin/env python3
+"""Work the current phase's tasks unattended, one step per fresh agent session.
+
+    python3 automode.py [--plan] [--max-tasks N] [--max-steps N]
+                        [--max-minutes N] [--step-minutes N]
+                        [--agent claude|codex|kiro] [--trust-all] [--project DIR]
+
+The st-automode skill's SKILL.md is the source of truth: how the task and the
+step are chosen (Choosing the Next Step), what a session does (Running One
+Step), the config, and the permissions. This script implements them. It keeps
+no state of its own: every decision is made from docs/TASKS.md, the task's
+work entry, and git, so a run can stop at any step boundary and the next run
+picks up from the files.
+
+After each step it checks that the session committed and left a clean tree,
+then pushes. When a task is finished it runs the config's deploy command.
+It stops on a failed check, a rejected push, a failed deploy, a step that
+made no progress, or a cap. Python 3.8 or later, standard library only.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime
+from pathlib import Path
+
+AGENT_DIRS = {"claude": ".claude/skills", "codex": ".agents/skills", "kiro": ".kiro/skills"}
+
+# Commands every step session may run, besides reading and editing files.
+GIT_ALLOWED = ["git add", "git commit", "git status", "git diff", "git log", "git show",
+               "git rev-parse", "git ls-files", "mkdir"]
+
+
+class Stop(Exception):
+    """Ends the run, with the reason printed in the report."""
+
+
+# ---------------------------------------------------------------- reading files
+
+def frontmatter(path):
+    """The frontmatter of a Markdown file, as a dict of lowercased keys, or None."""
+    if not path.is_file():
+        return None
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}
+    out = {}
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        if ":" in line:
+            key, _, value = line.partition(":")
+            out[key.strip().lower()] = value.strip()
+    return out
+
+
+def doc_status(path):
+    """The first word of a document's status: line, lowercased; "none" if it doesn't exist."""
+    fm = frontmatter(path)
+    if fm is None:
+        return "none"
+    words = fm.get("status", "").split()
+    return words[0].lower() if words else "unknown"
+
+
+def answered(readme):
+    """Whether a prototype README's Answer section has anything in it but comments."""
+    text = re.sub(r"<!--.*?-->", "", readme.read_text(encoding="utf-8", errors="replace"), flags=re.S)
+    level = None
+    for line in text.splitlines():
+        heading = re.match(r"^(#+)\s+(.*?)\s*$", line)
+        if level is None:
+            if heading and heading.group(2).lower() == "answer":
+                level = len(heading.group(1))
+            continue
+        if heading and len(heading.group(1)) <= level:
+            break
+        if line.strip():
+            return True
+    return False
+
+
+def slice_counts(path):
+    """(slices, slices not Done) in a slicing plan, from each slice's Status row."""
+    if not path.is_file():
+        return 0, 0
+    statuses = re.findall(r"^\|\s*Status\s*\|\s*([A-Za-z]+)", path.read_text(encoding="utf-8"), re.M)
+    return len(statuses), sum(1 for s in statuses if s.lower() != "done")
+
+
+def split_row(line):
+    """The cells of a Markdown table row, keeping escaped pipes."""
+    cells = line.strip().replace("\\|", "\x01").strip("|").split("|")
+    return [c.strip().replace("\x01", "|") for c in cells]
+
+
+def current_phase(tasks_md):
+    """(phase heading, task rows) for the first phase heading without a ✓."""
+    phase, rows = None, []
+    for line in tasks_md.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            if phase is not None:
+                break
+            if "✓" not in line:
+                phase = line[3:].strip()
+            continue
+        if phase is not None and re.match(r"^\|\s*T-\d+\s*\|", line):
+            cells = split_row(line)
+            notes = "|".join(cells[4:]) if len(cells) > 4 else ""
+            rows.append({"id": cells[0], "title": cells[1], "priority": cells[2],
+                         "status": cells[3].lower(), "notes": notes})
+    return phase, rows
+
+
+def task_state(root, task):
+    """Everything the step choice reads about one task."""
+    folder = None
+    work = root / "docs" / "work"
+    if work.is_dir():
+        for d in sorted(work.iterdir()):
+            if d.is_dir() and (d.name == task["id"] or d.name.startswith(task["id"] + "-")):
+                folder = d
+                break
+    state = dict(task, folder=folder, spec="none", design="none", rigor="", slices_planned=0,
+                 plan="none", slices=0, pending=0, prototype="none")
+    if folder:
+        state["spec"] = doc_status(folder / "spec.md")
+        design = frontmatter(folder / "design.md")
+        if design is not None:
+            state["design"] = doc_status(folder / "design.md")
+            state["rigor"] = design.get("rigor", "").lower()
+            planned = re.match(r"\d+", design.get("slices", ""))
+            state["slices_planned"] = int(planned.group()) if planned else 0
+        state["plan"] = doc_status(folder / "slices.md")
+        state["slices"], state["pending"] = slice_counts(folder / "slices.md")
+        readme = folder / "prototype" / "README.md"
+        if readme.is_file():
+            state["prototype"] = "answered" if answered(readme) else "open"
+        elif (folder / "prototype").is_dir():
+            state["prototype"] = "open"
+    return state
+
+
+def next_step(s):
+    """The step for a workable task: SKILL.md's Choosing the Next Step table."""
+    notes = s["notes"].lower()
+    if s["design"] == "approved":
+        if s["rigor"] == "complex" and s["slices_planned"] > 2 and s["plan"] != "approved":
+            return "slice"
+        if s["plan"] == "approved" and s["pending"]:
+            return "build"
+        if re.search(r"\bfinish next\b", notes):
+            return "finish"
+        if re.search(r"\breview next\b", notes) or (s["plan"] == "approved" and s["slices"]):
+            return "review"
+        return "build"
+    if s["design"] != "none":
+        return "design"
+    if s["prototype"] == "open":
+        return "prototype"
+    if s["spec"] == "approved":
+        return "design"
+    if s["spec"] != "none":
+        return "spec"
+    if notes.startswith("no spec: trivial"):
+        return "trivial"
+    if notes.startswith("no spec"):
+        return "design"
+    return "assess"
+
+
+def finished(status):
+    return status.startswith("done") or status.startswith("awaiting test")
+
+
+def workable(status):
+    return status.startswith("open") or status.startswith("in progress")
+
+
+def pick_task(rows):
+    """The first in-progress task, else the first open one."""
+    for prefix in ("in progress", "open"):
+        for t in rows:
+            if t["status"].startswith(prefix):
+                return t
+    return None
+
+
+def fingerprint(s):
+    keys = ("status", "notes", "spec", "design", "plan", "pending", "prototype")
+    return tuple(s[k] for k in keys)
+
+
+# ---------------------------------------------------------------------- git
+
+def git(root, *args, check=True):
+    r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+    if check and r.returncode != 0:
+        raise Stop("git %s failed: %s" % (" ".join(args), r.stderr.strip()))
+    return r.stdout.strip()
+
+
+def dirty(root):
+    r = subprocess.run(["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True)
+    return r.stdout.rstrip()
+
+
+def head(root):
+    return git(root, "rev-parse", "HEAD", check=False) or None
+
+
+def push(root, config):
+    """Push the current branch, setting an upstream if it has none. False if skipped."""
+    if config.get("push", True) is False:
+        return False
+    remotes = git(root, "remote").split()
+    if not remotes:
+        return False
+    branch = git(root, "rev-parse", "--abbrev-ref", "HEAD")
+    upstream = subprocess.run(["git", "rev-parse", "--abbrev-ref", "@{u}"], cwd=root,
+                              capture_output=True, text=True).returncode == 0
+    if upstream:
+        args = ["push"]
+    else:
+        args = ["push", "-u", "origin" if "origin" in remotes else remotes[0], branch]
+    r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise Stop("The push was rejected; nothing was forced, pulled, or merged.\n" + r.stderr.strip())
+    return True
+
+
+# -------------------------------------------------------------------- agents
+
+def detect_agent(root):
+    named = root / ".steel-thread" / "upstream" / "agent"
+    if named.is_file():
+        agent = named.read_text().strip()
+        if agent in AGENT_DIRS:
+            return agent
+    found = [a for a, d in AGENT_DIRS.items() if (root / d / "st-automode").is_dir()]
+    if len(found) == 1:
+        return found[0]
+    if not found:
+        raise Stop("st-automode isn't installed in any agent's skills folder.")
+    raise Stop("More than one agent has st-automode installed; pass --agent.")
+
+
+def agent_command(agent, root, prompt, allow, trust_all, last_message):
+    if agent == "claude":
+        if trust_all:
+            return ["claude", "-p", prompt, "--dangerously-skip-permissions"]
+        tools = ["Read", "Edit", "Write", "Glob", "Grep", "Skill", "Agent", "Task", "TodoWrite"]
+        for cmd in GIT_ALLOWED + allow:
+            tools += ["Bash(%s)" % cmd, "Bash(%s *)" % cmd]
+        return ["claude", "-p", prompt, "--permission-mode", "acceptEdits", "--allowedTools", *tools]
+    if agent == "codex":
+        base = ["codex", "exec", "-C", str(root), "-o", str(last_message)]
+        if trust_all:
+            return base + ["--dangerously-bypass-approvals-and-sandbox", prompt]
+        # The workspace-write sandbox makes .git read-only; sessions must commit.
+        git_dirs = {str(Path(root, git(root, "rev-parse", d)).resolve())
+                    for d in ("--git-dir", "--git-common-dir")}
+        roots = "[" + ", ".join(json.dumps(d) for d in sorted(git_dirs)) + "]"
+        return base + ["-s", "workspace-write", "-c", 'approval_policy="never"',
+                       "-c", "sandbox_workspace_write.writable_roots=" + roots, prompt]
+    if agent == "kiro":
+        if not trust_all:
+            raise Stop("Kiro CLI has no command list narrow enough for an unattended shell; "
+                       "run with --trust-all inside a container or VM.")
+        # Unconfirmed flags: check them against `kiro-cli chat --help`.
+        return ["kiro-cli", "chat", "--no-interactive", "--trust-all-tools", prompt]
+    raise Stop("Unknown agent: " + agent)
+
+
+def step_prompt(step, s):
+    where = " (%s)" % s["folder"].name if s["folder"] else ""
+    return ("Use the st-automode skill to run one unattended step: `%s` for %s %s%s. "
+            "Nobody is watching this session: follow the skill's Running One Step rules, "
+            "commit your work but don't push it, and make your last line "
+            "`AUTOMODE: <one-line result>`." % (step, s["id"], s["title"], where))
+
+
+def run_step(agent, root, step, s, allow, trust_all, log_path, timeout):
+    """Run one session; return its AUTOMODE: line, or a note that it gave none."""
+    last_message = log_path.with_suffix(".last.txt")
+    cmd = agent_command(agent, root, step_prompt(step, s), allow, trust_all, last_message)
+    if not shutil.which(cmd[0]):
+        raise Stop("%s isn't on PATH." % cmd[0])
+    with open(log_path, "w", encoding="utf-8") as log:
+        try:
+            r = subprocess.run(cmd, cwd=root, stdout=log, stderr=subprocess.STDOUT,
+                               stdin=subprocess.DEVNULL, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise Stop("%s %s ran past --step-minutes. Log: %s" % (s["id"], step, log_path))
+    output = log_path.read_text(encoding="utf-8", errors="replace")
+    if last_message.is_file():
+        output += "\n" + last_message.read_text(encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        raise Stop("The %s session for %s exited with %d. Log: %s"
+                   % (step, s["id"], r.returncode, log_path))
+    lines = re.findall(r"AUTOMODE:\s*(.+)", output)
+    return lines[-1].strip().strip("`") if lines else "%s %s done (no AUTOMODE: line)" % (s["id"], step)
+
+
+def deploy(root, config, task_id, log_dir):
+    command = config.get("deploy")
+    if not command:
+        return None
+    commit = head(root)
+    env = dict(os.environ, ST_TASK=task_id, ST_COMMIT=commit or "")
+    log_path = log_dir / ("deploy-%s.log" % task_id)
+    with open(log_path, "w", encoding="utf-8") as log:
+        r = subprocess.run(command, shell=True, cwd=root, env=env, stdout=log,
+                           stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    if r.returncode != 0:
+        tail = log_path.read_text(encoding="utf-8", errors="replace").splitlines()[-20:]
+        raise Stop("Deploy of %s failed (exit %d); nothing was rolled back, and the next run "
+                   "won't retry it. Once it's fixed, run it by hand: %s\nLog: %s\n%s"
+                   % (task_id, r.returncode, command, log_path, "\n".join(tail)))
+    return commit[:7] if commit else "-"
+
+
+# ---------------------------------------------------------------------- run
+
+def preflight(root):
+    missing = [p for p in ("docs/PRD.md", "docs/CONTEXT.md", "docs/engineering/ARCHITECTURE.md",
+                           "docs/TASKS.md") if not (root / p).is_file()]
+    if missing:
+        raise Stop("The project isn't set up (missing %s). Run st-whats-next first."
+                   % ", ".join(missing))
+    if subprocess.run(["git", "rev-parse", "--git-dir"], cwd=root,
+                      capture_output=True).returncode != 0:
+        raise Stop("Automode needs version control: every step ends in a commit.")
+    if git(root, "rev-parse", "--abbrev-ref", "HEAD") == "HEAD":
+        raise Stop("HEAD is detached; check out a branch first.")
+    changes = dirty(root)
+    if changes:
+        raise Stop("Uncommitted changes belong to work in flight; commit or set them aside first:\n"
+                   + changes)
+    path = root / ".steel-thread" / "config.json"
+    if not path.is_file():
+        raise Stop("No .steel-thread/config.json. Run the st-automode skill in your agent to set it up.")
+    try:
+        config = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise Stop(".steel-thread/config.json isn't valid JSON: %s" % e)
+    allow = config.get("allow", [])
+    if not isinstance(allow, list) or not all(isinstance(a, str) for a in allow):
+        raise Stop('.steel-thread/config.json: "allow" must be a list of commands.')
+    return config
+
+
+def plan_lines(root, rows):
+    lines = []
+    for t in rows:
+        if workable(t["status"]):
+            lines.append("  %s  %-9s %s" % (t["id"], next_step(task_state(root, t)), t["title"]))
+        elif t["status"].startswith("blocked"):
+            lines.append("  %s  %-9s %s: %s" % (t["id"], "blocked", t["title"], t["notes"]))
+    return lines
+
+
+def report(root, results, deploys, reason, log_dir):
+    print("\n== Automode stopped: %s" % reason)
+    if results:
+        print("\nSteps:")
+        for line in results:
+            print("  " + line)
+    if deploys:
+        print("\nDeployed:")
+        for task_id, commit in deploys:
+            print("  %s at %s" % (task_id, commit))
+    tasks = root / "docs" / "TASKS.md"
+    if tasks.is_file():
+        _, rows = current_phase(tasks)
+        in_flight = [t for t in rows if workable(t["status"])]
+        blocked = [t for t in rows if t["status"].startswith("blocked")]
+        if in_flight:
+            print("\nStill to do:")
+            for t in in_flight:
+                print("  %s %s: %s next" % (t["id"], t["title"], next_step(task_state(root, t))))
+        if blocked:
+            print("\nWaiting on you (st-whats-next will walk you through them):")
+            for t in blocked:
+                print("  %s %s: %s" % (t["id"], t["title"], t["notes"]))
+    for path, what in (("docs/pending-approvals.md", "Proposals waiting for your approval"),
+                       ("docs/manual-tests/next-pass.md", "Checks waiting for your test pass")):
+        if (root / path).is_file():
+            print("\n%s: %s" % (what, path))
+    if log_dir.is_dir():
+        print("\nLogs: %s" % log_dir)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Work the current phase's tasks unattended.")
+    ap.add_argument("--plan", action="store_true", help="print each task's next step and exit")
+    ap.add_argument("--max-tasks", type=int, help="stop after N tasks are finished")
+    ap.add_argument("--max-steps", type=int, help="stop after N steps")
+    ap.add_argument("--max-minutes", type=float, help="stop at the first step boundary after N minutes")
+    ap.add_argument("--step-minutes", type=float, default=90, help="stop a step that runs longer")
+    ap.add_argument("--agent", choices=sorted(AGENT_DIRS), help="the agent to run")
+    ap.add_argument("--trust-all", action="store_true",
+                    help="no permission checks; only inside a container or VM")
+    ap.add_argument("--project", default=".", help="the project root (default: here)")
+    args = ap.parse_args()
+
+    root = Path(args.project).resolve()
+    tasks_md = root / "docs" / "TASKS.md"
+
+    if args.plan:
+        if not tasks_md.is_file():
+            sys.exit("No docs/TASKS.md in %s" % root)
+        phase, rows = current_phase(tasks_md)
+        print("Current phase: %s" % (phase or "none"))
+        print("\n".join(plan_lines(root, rows)) or "  Nothing to work.")
+        return
+
+    logs = Path(tempfile.gettempdir()) / "st-automode"
+    log_dir = logs / root.name  # replaced by a fresh folder once the checks pass
+    results, deploys = [], []
+    started = time.monotonic()
+    steps = tasks_finished = 0
+    reason = "no workable task left in the current phase"
+    ok = True
+
+    try:
+        config = preflight(root)
+        agent = args.agent or detect_agent(root)
+        if args.trust_all:
+            print("WARNING: --trust-all turns off every permission check. "
+                  "Use it only inside a container or VM.", file=sys.stderr)
+        logs.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        log_dir = Path(tempfile.mkdtemp(prefix="%s-%s-" % (root.name, stamp), dir=str(logs)))
+
+        phase, rows = current_phase(tasks_md)
+        if phase is None:
+            raise Stop("every phase is done")
+        print("Automode on %s, phase %s, with %s." % (root.name, phase, agent))
+        print("\n".join(plan_lines(root, rows)))
+        push(root, config)  # anything committed but not yet pushed
+
+        last_task, last_print, repeats = None, None, 0
+        while True:
+            if args.max_steps is not None and steps >= args.max_steps:
+                raise Stop("--max-steps reached")
+            if args.max_minutes is not None and time.monotonic() - started > args.max_minutes * 60:
+                raise Stop("--max-minutes reached")
+
+            _, rows = current_phase(tasks_md)
+            task = pick_task(rows)
+            if task is None:
+                break
+            s = task_state(root, task)
+            step = next_step(s)
+            if task["id"] == last_task and fingerprint(s) == last_print:
+                repeats += 1
+                if repeats >= 2:
+                    raise Stop("%s made no progress in two steps (still `%s`)." % (task["id"], step))
+            else:
+                repeats = 0
+            last_task, last_print = task["id"], fingerprint(s)
+
+            before = head(root)
+            steps += 1
+            log_path = log_dir / ("%02d-%s-%s.log" % (steps, task["id"], step))
+            print("\n[%s] %s %s: %s ..." % (datetime.now().strftime("%H:%M"), task["id"], step,
+                                            task["title"]), flush=True)
+            line = run_step(agent, root, step, s, config.get("allow", []), args.trust_all,
+                            log_path, args.step_minutes * 60)
+            print("  " + line, flush=True)
+            results.append(line)
+
+            changes = dirty(root)
+            if changes:
+                raise Stop("The %s step for %s left uncommitted changes:\n%s"
+                           % (step, task["id"], changes))
+            if head(root) == before:
+                raise Stop("The %s step for %s made no commit. Log: %s" % (step, task["id"], log_path))
+            push(root, config)
+
+            after = next((t for t in current_phase(tasks_md)[1] if t["id"] == task["id"]), None)
+            status = after["status"] if after else ""
+            if finished(status):
+                tasks_finished += 1
+                commit = deploy(root, config, task["id"], log_dir)
+                if commit:
+                    deploys.append((task["id"], commit))
+                    print("  deployed %s at %s" % (task["id"], commit), flush=True)
+                if args.max_tasks is not None and tasks_finished >= args.max_tasks:
+                    raise Stop("--max-tasks reached")
+            elif status.startswith("blocked"):
+                print("  %s is blocked; moving on: %s" % (task["id"], after["notes"]), flush=True)
+    except Stop as e:
+        reason = str(e)
+        ok = reason.startswith("--max-") or reason == "every phase is done"
+    except KeyboardInterrupt:
+        reason, ok = ("interrupted. A step cut short may have left uncommitted changes; "
+                      "commit or discard them before the next run"), False
+    report(root, results, deploys, reason, log_dir)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

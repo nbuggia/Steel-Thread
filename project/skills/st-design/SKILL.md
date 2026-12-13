@@ -11,7 +11,7 @@ This is step 3 of `.steel-thread/framework/development.md`. This file describes 
 
 The task's rigor level comes from "Rigor Levels" in `.steel-thread/framework/development.md`, which also sets each level's review budget. If the task hasn't been sized yet, size it there now. A Trivial change has no design: implement it directly, following Trivial Changes in development.md.
 
-Write the rigor level into the output file's frontmatter. A Complex design also names the trigger that made it Complex, in its `trigger:` field.
+Write the rigor level into the output file's frontmatter. A Complex design also names the trigger that made it Complex, in its `trigger:` field, and the number of slices §12 lays out, in its `slices:` field, which decides whether it gets a slicing plan.
 
 | Rigor level | Template | Where it's saved |
 | --- | --- | --- |

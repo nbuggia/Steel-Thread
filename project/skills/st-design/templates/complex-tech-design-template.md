@@ -4,6 +4,7 @@ description: feature description
 task: T-NNN
 rigor: Complex
 trigger: [the Complex trigger from development.md's Rigor Levels, such as "not revertible: adds a settings field"]
+slices: [the number of slices §12 lays out]
 date: YYYY-MM-DD
 review iteration: N
 status: Draft / Approved / Blocked

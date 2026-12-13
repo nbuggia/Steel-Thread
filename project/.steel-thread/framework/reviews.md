@@ -6,7 +6,7 @@ A review works like a code review between two senior engineers: the reviewer che
 
 ## Reviewer Context
 
-Run each review in a fresh context, so it judges what the work says, not your explanation of it. If your agent can start a subagent, give it only what the calling skill lists and read-only access to the code: never the conversation history, or reasoning that isn't written into the work. If it cannot, review using only those, and set aside what this session said about intent.
+Run each review in a fresh context, so it judges what the work says, not your explanation of it. If your agent can start a subagent, give it only what the calling skill lists and read-only access to the code: never the conversation history, or reasoning that isn't written into the work. If it cannot, start your agent's own CLI in non-interactive mode as the reviewer, such as `claude -p`, `codex exec`, or `kiro-cli chat --no-interactive`, with only the same, and read its findings. If that can't run either, review using only those, set aside what this session said about intent, and say in the review that the gate is weaker without a fresh reviewer.
 
 ## Findings
 

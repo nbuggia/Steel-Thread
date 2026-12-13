@@ -23,6 +23,8 @@ Then find the first row that matches. A skipped objective counts as done, unless
 | TASKS.md has no phases | Setup: plan phases and first tasks |
 | The customer says the direction has changed | Reframe |
 | The current task's code is finished, and it has a work entry | Finish the task |
+| Tasks in the current phase are blocked on the customer | Answer the blocked questions |
+| `docs/pending-approvals.md` exists | Settle pending approvals |
 | Tasks await a test pass, and either the current phase has no other open work, three or more are waiting, or one has waited a week | Run the test pass |
 | Open or in-progress tasks in the current phase | Resume |
 | Every task in the current phase is done or dropped | Close the phase |
@@ -121,6 +123,16 @@ The next step must be concrete and small enough to start immediately — a speci
 ## Finish the task
 
 A task's code is finished. Say so in one line, "T-014's code is done, so the next step is finishing it — applying its design's Lasting Changes to the docs," and use the st-verify skill: it validates the code and reviews the diff first if that hasn't happened yet. Then come back to Choose the next step.
+
+## Answer the blocked questions
+
+Tasks are waiting on the customer, often parked by an st-automode run. For each blocked task in the current phase, read its Notes and open its work entry's documents by path for their `[NEEDS DECISION]` markers and `Blocked:` lines. Resolve them all in one st-elevate session, grouped by task, each with your recommendation, asking first the questions whose answers settle the most. Put each one in terms of what changes for the customer and their users.
+
+Move each answer into its document, with a `Why:` line, remove the marker, and unblock the task with the st-tasks skill. Commit it all. Then come back to Choose the next step, or offer another st-automode run if the customer uses it.
+
+## Settle pending approvals
+
+An st-automode run queued proposals for the customer in `docs/pending-approvals.md`: say how many, for which tasks, and use Pending Approvals in the st-automode skill to settle them in one message.
 
 ## Run the test pass
 

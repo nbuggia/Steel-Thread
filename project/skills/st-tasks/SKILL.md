@@ -38,7 +38,7 @@ Status is exactly one of these values:
 | Status | Meaning | Notes hold |
 | --- | --- | --- |
 | `open` | Not started | Nothing, or what it needs first. The st-spec-all skill writes `Spec approved; design next`, or for a task that needs none `No spec: Trivial, <criterion>` or `No spec: <why>`, and reads the `No spec` prefix on its next run. |
-| `in progress` | Being worked on | What is in progress, such as the slice |
+| `in progress` | Being worked on | What is in progress, such as the slice. The st-automode skill writes the next step, such as `Code done; review next`, and reads `review next` and `finish next`. |
 | `blocked` | Can't move until the customer decides or supplies something | What would unblock it |
 | `awaiting test YYYY-MM-DD` | Code done, reviewed, and its Lasting Changes applied; only checks left for the customer's test pass remain. The date is when it started waiting. | How many checks, in `docs/manual-tests/next-pass.md` |
 | `done YYYY-MM-DD` | Finished | The task's last code commit, if the project uses version control, and any D- and FM- IDs it added. Never a path into `docs/work/`. |
