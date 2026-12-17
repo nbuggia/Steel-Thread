@@ -1,6 +1,6 @@
-# Automode — Draft Requirements
+# Auto-build — Draft Requirements
 
-Status: Built in 0.36.0 as `project/skills/st-automode/`. Decisions from the 2026-12-11 and 2026-12-12 reviews are folded in. Where the build differs from this draft:
+Status: Built in 0.36.0 as `st-automode`, renamed `project/skills/st-auto-build/` in 0.37.0. Decisions from the 2026-12-11 and 2026-12-12 reviews are folded in. Where the build differs from this draft:
 
 - **Kiro CLI needs `--trust-all`.** It has no command list narrow enough for an unattended shell, and its flags are unconfirmed.
 - **Codex makes `.git` writable.** Its workspace-write sandbox makes `.git` read-only, so sessions couldn't commit; the script adds the git directory to the sandbox's writable roots. The network stays off, so reviews there fall back to self-review.
@@ -11,9 +11,9 @@ Status: Built in 0.36.0 as `project/skills/st-automode/`. Decisions from the 202
 
 ## Summary
 
-Automode works through the tasks in TASKS.md on its own, running each task's next development step with the existing skills: spec, prototype, tech design, slicing plan, code, and finish. It finishes one feature before starting the next. Each step runs in a fresh agent session, so no session carries the previous step's context. When a feature is finished, automode runs the project's deploy command, if the project has one. When a task needs the customer, automode records the question where st-whats-next will show it and moves on to the next task that isn't blocked.
+Auto-build works through the tasks in TASKS.md on its own, running each task's next development step with the existing skills: spec, prototype, tech design, slicing plan, code, and finish. It finishes one feature before starting the next. Each step runs in a fresh agent session, so no session carries the previous step's context. When a feature is finished, auto-build runs the project's deploy command, if the project has one. When a task needs the customer, auto-build records the question where st-whats-next will show it and moves on to the next task that isn't blocked.
 
-It ships as a skill, `st-automode`, with a Python script that drives the loop.
+It ships as a skill, `st-auto-build`, with a Python script that drives the loop.
 
 ## Why
 
@@ -22,12 +22,12 @@ Today the customer starts each step, or each task, by hand. Moving between steps
 ## Users
 
 - **The customer**, starting a run and coming back to finished features and to the questions and approvals waiting for them.
-- **The agent sessions automode starts**, each running one step.
+- **The agent sessions auto-build starts**, each running one step.
 
 ## Use Cases
 
-1. **Run the queue.** The customer starts automode. It picks the first workable task in the current phase, runs each of its remaining steps in its own session, finishes it, deploys it, and moves to the next task, until no workable task is left.
-2. **Park a blocked task.** A step needs critical input or a high-judgment decision. The session records the question on the task and blocks it; automode moves to the next task that isn't blocked. The customer sees the question the next time they run st-whats-next.
+1. **Run the queue.** The customer starts auto-build. It picks the first workable task in the current phase, runs each of its remaining steps in its own session, finishes it, deploys it, and moves to the next task, until no workable task is left.
+2. **Park a blocked task.** A step needs critical input or a high-judgment decision. The session records the question on the task and blocks it; auto-build moves to the next task that isn't blocked. The customer sees the question the next time they run st-whats-next.
 3. **Resume.** The customer stops a run, or it is killed. The next run starts from what the files and git show, never from a state file of its own. A task the customer has unblocked since comes back in its priority order.
 4. **Report.** At the end of a run, the customer sees what each task got to, the deploys, the questions waiting on them, the approvals waiting on them, and the checks waiting for a test pass.
 
@@ -35,17 +35,17 @@ Today the customer starts each step, or each task, by hand. Moving between steps
 
 ### Starting
 
-- Automode SHALL refuse to start with uncommitted changes, and say which files. They belong to work in flight (steel-thread.md).
-- Automode SHALL refuse to start unless the project is set up: an objective, CONTEXT.md, ARCHITECTURE.md, and TASKS.md with phases (st-whats-next's state table).
-- Before the first step, automode SHALL tell the customer the plan in two or three lines: the tasks it will work, in order, what step each is at, and which are blocked.
+- Auto-build SHALL refuse to start with uncommitted changes, and say which files. They belong to work in flight (steel-thread.md).
+- Auto-build SHALL refuse to start unless the project is set up: an objective, CONTEXT.md, ARCHITECTURE.md, and TASKS.md with phases (st-whats-next's state table).
+- Before the first step, auto-build SHALL tell the customer the plan in two or three lines: the tasks it will work, in order, what step each is at, and which are blocked.
 
 ### Choosing the work
 
-- Automode SHALL work the tasks of the current phase in TASKS.md, in priority order, as st-tasks picks the current task: the first `in progress`, else the first `open`. It SHALL NOT work BACKLOG.md rows; they aren't committed work.
-- Automode SHALL finish a task before starting the next. A task is finished when it is `done` or `awaiting test`; a test pass never holds back the next task (st-verify).
-- When the current task becomes `blocked`, automode SHALL move to the next task that isn't blocked. It SHALL NOT unblock a task on its own.
-- Automode SHALL skip `blocked`, `awaiting test`, and `dropped` tasks.
-- When the current phase has no workable task left, automode SHALL stop and report. It SHALL NOT close the phase or plan the next one; both need the customer.
+- Auto-build SHALL work the tasks of the current phase in TASKS.md, in priority order, as st-tasks picks the current task: the first `in progress`, else the first `open`. It SHALL NOT work BACKLOG.md rows; they aren't committed work.
+- Auto-build SHALL finish a task before starting the next. A task is finished when it is `done` or `awaiting test`; a test pass never holds back the next task (st-verify).
+- When the current task becomes `blocked`, auto-build SHALL move to the next task that isn't blocked. It SHALL NOT unblock a task on its own.
+- Auto-build SHALL skip `blocked`, `awaiting test`, and `dropped` tasks.
+- When the current phase has no workable task left, auto-build SHALL stop and report. It SHALL NOT close the phase or plan the next one; both need the customer.
 
 ### Running a step
 
@@ -66,8 +66,8 @@ Today the customer starts each step, or each task, by hand. Moving between steps
 
 - Each step session SHALL end by committing its work, as Commits in development.md says. It SHALL NOT push: the step prompt overrides Commits' push rule for the run, so no session needs network access or push rights.
 - After each step, the script SHALL check that the step's document moved to a new status or the task moved on, that a new commit exists, and that the working tree is clean. Then it SHALL push. If the push is rejected, it SHALL stop, as Commits says; never force-push, pull, or merge.
-- If a check fails, automode SHALL stop and report what was missing. It SHALL NOT retry a step silently.
-- If two steps in a row leave the task in the same state, automode SHALL stop: the loop is making no progress.
+- If a check fails, auto-build SHALL stop and report what was missing. It SHALL NOT retry a step silently.
+- If two steps in a row leave the task in the same state, auto-build SHALL stop: the loop is making no progress.
 
 ### Questions for the customer
 
@@ -77,22 +77,22 @@ Today the customer starts each step, or each task, by hand. Moving between steps
 
 ### Approvals at finish
 
-- st-verify's one approval for PRD.md, BACKLOG.md, and DECISIONS.md changes (Finish the task, step 3) SHALL NOT stop the run. In automode, the finish step SHALL write its proposals to `docs/pending-approvals.md`, one section per task, mark the task finished, and go on. None of these change the code.
+- st-verify's one approval for PRD.md, BACKLOG.md, and DECISIONS.md changes (Finish the task, step 3) SHALL NOT stop the run. In auto-build, the finish step SHALL write its proposals to `docs/pending-approvals.md`, one section per task, mark the task finished, and go on. None of these change the code.
 - `docs/pending-approvals.md` follows the shape of `docs/manual-tests/next-pass.md`: created when the first proposal is queued, a section removed when the customer settles it, and the file deleted when it has no sections.
 - st-whats-next SHALL offer to settle pending approvals, in one message, when the file exists.
 
 ### Deploying
 
 - When a task is finished, the script SHALL run the deploy command from the project's config, from the project root, and record the task ID and commit it deployed in the run's report.
-- The deploy command SHALL be the customer's own, such as an existing release script. Automode knows nothing about environments or build channels; it runs the command and reads its exit code.
-- A project with no deploy command SHALL skip the deploy and say so in the report; automode still runs.
+- The deploy command SHALL be the customer's own, such as an existing release script. Auto-build knows nothing about environments or build channels; it runs the command and reads its exit code.
+- A project with no deploy command SHALL skip the deploy and say so in the report; auto-build still runs.
 - The customer sets the deploy command during onboarding. Configuring it is the standing approval: deploying is outward-facing, which Who Decides otherwise makes a question every time.
-- A failed deploy SHALL stop the run, with the command's output. Automode SHALL NOT roll back.
+- A failed deploy SHALL stop the run, with the command's output. Auto-build SHALL NOT roll back.
 - The script runs the deploy, never an agent session, so no session needs permission to deploy.
 
 ### Reviews
 
-- Every review runs in a fresh context; reviews.md already requires it. Automode needs no rule of its own.
+- Every review runs in a fresh context; reviews.md already requires it. Auto-build needs no rule of its own.
 - reviews.md's fallback for an agent with no subagents becomes: start the agent's own CLI in non-interactive mode as the reviewer, with only what the calling skill lists. Self-review stays as the last resort, and the review says the gate is weaker. This works in all three agents, interactive or not. *(Standard-process change; also closes TODO's M4.)*
 
 ### Permissions
@@ -116,13 +116,13 @@ A step session runs with nobody to approve its actions, so it gets only what a s
 
 ### Limits
 
-- The customer MAY cap a run by number of tasks, number of steps, or wall-clock time. Automode SHALL stop at a cap between steps, never mid-step.
+- The customer MAY cap a run by number of tasks, number of steps, or wall-clock time. Auto-build SHALL stop at a cap between steps, never mid-step.
 - Stopping between steps loses nothing: every step ends in a pushed commit.
 
 ### Reporting
 
-- After each step, automode SHALL print one line: the task, the step, and its result ("T-014: spec Approved; the review tightened two rules.").
-- At the end of a run, automode SHALL report, in a minute's reading: tasks finished and deployed, tasks still in flight and their next step, blocked tasks and their questions, pending approvals, and checks waiting for a test pass.
+- After each step, auto-build SHALL print one line: the task, the step, and its result ("T-014: spec Approved; the review tightened two rules.").
+- At the end of a run, auto-build SHALL report, in a minute's reading: tasks finished and deployed, tasks still in flight and their next step, blocked tasks and their questions, pending approvals, and checks waiting for a test pass.
 
 ### Agents
 
@@ -139,7 +139,7 @@ A step session runs with nobody to approve its actions, so it gets only what a s
 
 ## Contracts
 
-- The `st-automode` skill, with `scripts/automode.py`: Python 3, standard library only.
+- The `st-auto-build` skill, with `scripts/auto-build.py`: Python 3, standard library only.
 - Command line: the caps, the agent if more than one is installed, and `--trust-all`.
 - Project config, `.steel-thread/config.json`, owned by the customer and never replaced by the installer:
 
@@ -154,12 +154,12 @@ A step session runs with nobody to approve its actions, so it gets only what a s
 
 ## Onboarding
 
-- st-dev-setup SHALL find the project's deploy command, or ask for it, and the check commands from TESTING.md, and write `.steel-thread/config.json`. Asking is one question: "When a feature is finished, what command ships it? Automode will run it after every finished feature." No answer leaves `deploy` out.
+- st-dev-setup SHALL find the project's deploy command, or ask for it, and the check commands from TESTING.md, and write `.steel-thread/config.json`. Asking is one question: "When a feature is finished, what command ships it? Auto-build will run it after every finished feature." No answer leaves `deploy` out.
 - The installer SHALL create no config file, and SHALL leave an existing one alone.
 
 ## Changes to Existing Files
 
-- **st-verify:** Finish step 3 writes to `docs/pending-approvals.md` when run by automode.
+- **st-verify:** Finish step 3 writes to `docs/pending-approvals.md` when run by auto-build.
 - **st-whats-next:** state-table rows for blocked tasks' questions and for pending approvals.
 - **reviews.md:** the CLI-as-reviewer fallback.
 - **st-dev-setup:** writes `.steel-thread/config.json`.
@@ -167,7 +167,7 @@ A step session runs with nobody to approve its actions, so it gets only what a s
 
 ## Commit and Push Check of the Stage Skills
 
-Automode depends on every step ending in a commit. Push was covered everywhere a commit was, through Commits in development.md. Commits were not: the spec, prototype, tech design, and slicing plan rode along in the next code commit, so a session that stopped after one left it uncommitted.
+Auto-build depends on every step ending in a commit. Push was covered everywhere a commit was, through Commits in development.md. Commits were not: the spec, prototype, tech design, and slicing plan rode along in the next code commit, so a session that stopped after one left it uncommitted.
 
 Fixed in 0.35.0: Commits in development.md now names a commit each time a planning document settles; st-spec, st-design, and st-slice end with that commit, Approved or Blocked; development.md's step 2 commits a prototype when its Answer is written; and st-verify's review-fix commit cites Commits.
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Work the current phase's tasks unattended, one step per fresh agent session.
 
-    python3 automode.py [--plan] [--max-tasks N] [--max-steps N]
+    python3 auto-build.py [--plan] [--max-tasks N] [--max-steps N]
                         [--max-minutes N] [--step-minutes N]
                         [--agent claude|codex|kiro] [--trust-all] [--project DIR]
 
-The st-automode skill's SKILL.md is the source of truth: how the task and the
+The st-auto-build skill's SKILL.md is the source of truth: how the task and the
 step are chosen (Choosing the Next Step), what a session does (Running One
 Step), the config, and the permissions. This script implements them. It keeps
 no state of its own: every decision is made from docs/TASKS.md, the task's
@@ -243,12 +243,12 @@ def detect_agent(root):
         agent = named.read_text().strip()
         if agent in AGENT_DIRS:
             return agent
-    found = [a for a, d in AGENT_DIRS.items() if (root / d / "st-automode").is_dir()]
+    found = [a for a, d in AGENT_DIRS.items() if (root / d / "st-auto-build").is_dir()]
     if len(found) == 1:
         return found[0]
     if not found:
-        raise Stop("st-automode isn't installed in any agent's skills folder.")
-    raise Stop("More than one agent has st-automode installed; pass --agent.")
+        raise Stop("st-auto-build isn't installed in any agent's skills folder.")
+    raise Stop("More than one agent has st-auto-build installed; pass --agent.")
 
 
 def agent_command(agent, root, prompt, allow, trust_all, last_message):
@@ -280,14 +280,14 @@ def agent_command(agent, root, prompt, allow, trust_all, last_message):
 
 def step_prompt(step, s):
     where = " (%s)" % s["folder"].name if s["folder"] else ""
-    return ("Use the st-automode skill to run one unattended step: `%s` for %s %s%s. "
+    return ("Use the st-auto-build skill to run one unattended step: `%s` for %s %s%s. "
             "Nobody is watching this session: follow the skill's Running One Step rules, "
             "commit your work but don't push it, and make your last line "
-            "`AUTOMODE: <one-line result>`." % (step, s["id"], s["title"], where))
+            "`AUTO-BUILD: <one-line result>`." % (step, s["id"], s["title"], where))
 
 
 def run_step(agent, root, step, s, allow, trust_all, log_path, timeout):
-    """Run one session; return its AUTOMODE: line, or a note that it gave none."""
+    """Run one session; return its AUTO-BUILD: line, or a note that it gave none."""
     last_message = log_path.with_suffix(".last.txt")
     cmd = agent_command(agent, root, step_prompt(step, s), allow, trust_all, last_message)
     if not shutil.which(cmd[0]):
@@ -304,8 +304,8 @@ def run_step(agent, root, step, s, allow, trust_all, log_path, timeout):
     if r.returncode != 0:
         raise Stop("The %s session for %s exited with %d. Log: %s"
                    % (step, s["id"], r.returncode, log_path))
-    lines = re.findall(r"AUTOMODE:\s*(.+)", output)
-    return lines[-1].strip().strip("`") if lines else "%s %s done (no AUTOMODE: line)" % (s["id"], step)
+    lines = re.findall(r"AUTO-BUILD:\s*(.+)", output)
+    return lines[-1].strip().strip("`") if lines else "%s %s done (no AUTO-BUILD: line)" % (s["id"], step)
 
 
 def deploy(root, config, task_id, log_dir):
@@ -336,7 +336,7 @@ def preflight(root):
                    % ", ".join(missing))
     if subprocess.run(["git", "rev-parse", "--git-dir"], cwd=root,
                       capture_output=True).returncode != 0:
-        raise Stop("Automode needs version control: every step ends in a commit.")
+        raise Stop("Auto-build needs version control: every step ends in a commit.")
     if git(root, "rev-parse", "--abbrev-ref", "HEAD") == "HEAD":
         raise Stop("HEAD is detached; check out a branch first.")
     changes = dirty(root)
@@ -345,7 +345,7 @@ def preflight(root):
                    + changes)
     path = root / ".steel-thread" / "config.json"
     if not path.is_file():
-        raise Stop("No .steel-thread/config.json. Run the st-automode skill in your agent to set it up.")
+        raise Stop("No .steel-thread/config.json. Run the st-auto-build skill in your agent to set it up.")
     try:
         config = json.loads(path.read_text(encoding="utf-8"))
     except ValueError as e:
@@ -367,7 +367,7 @@ def plan_lines(root, rows):
 
 
 def report(root, results, deploys, reason, log_dir):
-    print("\n== Automode stopped: %s" % reason)
+    print("\n== Auto-build stopped: %s" % reason)
     if results:
         print("\nSteps:")
         for line in results:
@@ -421,7 +421,7 @@ def main():
         print("\n".join(plan_lines(root, rows)) or "  Nothing to work.")
         return
 
-    logs = Path(tempfile.gettempdir()) / "st-automode"
+    logs = Path(tempfile.gettempdir()) / "st-auto-build"
     log_dir = logs / root.name  # replaced by a fresh folder once the checks pass
     results, deploys = [], []
     started = time.monotonic()
@@ -442,7 +442,7 @@ def main():
         phase, rows = current_phase(tasks_md)
         if phase is None:
             raise Stop("every phase is done")
-        print("Automode on %s, phase %s, with %s." % (root.name, phase, agent))
+        print("Auto-build on %s, phase %s, with %s." % (root.name, phase, agent))
         print("\n".join(plan_lines(root, rows)))
         push(root, config)  # anything committed but not yet pushed
 

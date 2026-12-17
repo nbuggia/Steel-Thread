@@ -126,13 +126,13 @@ A task's code is finished. Say so in one line, "T-014's code is done, so the nex
 
 ## Answer the blocked questions
 
-Tasks are waiting on the customer, often parked by an st-automode run. For each blocked task in the current phase, read its Notes and open its work entry's documents by path for their `[NEEDS DECISION]` markers and `Blocked:` lines. Resolve them all in one st-elevate session, grouped by task, each with your recommendation, asking first the questions whose answers settle the most. Put each one in terms of what changes for the customer and their users.
+Tasks are waiting on the customer, often parked by an st-auto-build run. For each blocked task in the current phase, read its Notes and open its work entry's documents by path for their `[NEEDS DECISION]` markers and `Blocked:` lines. Resolve them all in one st-elevate session, grouped by task, each with your recommendation, asking first the questions whose answers settle the most. Put each one in terms of what changes for the customer and their users.
 
-Move each answer into its document, with a `Why:` line, remove the marker, and unblock the task with the st-tasks skill. Commit it all. Then come back to Choose the next step, or offer another st-automode run if the customer uses it.
+Move each answer into its document, with a `Why:` line, remove the marker, and unblock the task with the st-tasks skill. Commit it all. Then come back to Choose the next step, or offer another st-auto-build run if the customer uses it.
 
 ## Settle pending approvals
 
-An st-automode run queued proposals for the customer in `docs/pending-approvals.md`: say how many, for which tasks, and use Pending Approvals in the st-automode skill to settle them in one message.
+An st-auto-build run queued proposals for the customer in `docs/pending-approvals.md`: say how many, for which tasks, and use Pending Approvals in the st-auto-build skill to settle them in one message.
 
 ## Run the test pass
 

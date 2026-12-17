@@ -14,7 +14,7 @@ Each step produces one document, and the next step reads it. Move through the st
 
 Before you create a work entry, write a planning document, or close a task, read `.steel-thread/framework/docs-layout.md`: where each document goes, the states a planning document moves through, and which lasting document holds what.
 
-To run these steps for every task in the current phase unattended, one fresh session per step, use the st-automode skill.
+To run these steps for every task in the current phase unattended, one fresh session per step, use the st-auto-build skill.
 
 A step is skipped only when the task's rigor level or the rules below say so. When you skip one, say which and why: "This is a Simple fix, so no slicing plan."
 

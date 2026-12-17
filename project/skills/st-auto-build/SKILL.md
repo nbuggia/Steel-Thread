@@ -1,9 +1,9 @@
 ---
-name: st-automode
-description: Work through the current phase's tasks in docs/TASKS.md unattended, running each task's next development step (spec, prototype, tech design, slicing plan, code, review, finish) in a fresh agent session with the existing skills, one feature at a time, and running the project's deploy command when a feature is finished. Parks a task that needs the customer and moves on to the next. Use when the customer wants to run automode, work the task list unattended, or set automode up; and in a session automode started to run one step.
+name: st-auto-build
+description: Work through the current phase's tasks in docs/TASKS.md unattended, running each task's next development step (spec, prototype, tech design, slicing plan, code, review, finish) in a fresh agent session with the existing skills, one feature at a time, and running the project's deploy command when a feature is finished. Parks a task that needs the customer and moves on to the next. Use when the customer wants to run auto-build, work the task list unattended, or set auto-build up; and in a session auto-build started to run one step.
 ---
 
-Automode runs `.steel-thread/framework/development.md` for every workable task in the current phase, without the customer. A Python script drives it: it picks the next step from the files, starts a new agent session for that step, checks what the session left behind, pushes, and moves on. Each session runs one step and ends, so no session carries another step's context.
+Auto-build runs `.steel-thread/framework/development.md` for every workable task in the current phase, without the customer. A Python script drives it: it picks the next step from the files, starts a new agent session for that step, checks what the session left behind, pushes, and moves on. Each session runs one step and ends, so no session carries another step's context.
 
 This skill has three jobs:
 
@@ -16,17 +16,17 @@ This skill has three jobs:
 Check, and fix what you can:
 
 1. **The project is set up:** `docs/PRD.md` with an objective, `docs/CONTEXT.md`, `docs/engineering/ARCHITECTURE.md`, and `docs/TASKS.md` with phases. If not, use the st-whats-next skill first.
-2. **The config exists:** `.steel-thread/config.json` (Config, below). If it doesn't, write it now, as st-dev-setup's Configure Automode step says.
-3. **The working tree is clean.** Uncommitted changes belong to work in flight; ask the customer what to do with them. Automode refuses to start without a clean tree.
+2. **The config exists:** `.steel-thread/config.json` (Config, below). If it doesn't, write it now, as st-dev-setup's Configure Auto-build step says.
+3. **The working tree is clean.** Uncommitted changes belong to work in flight; ask the customer what to do with them. Auto-build refuses to start without a clean tree.
 
 Then show the plan: run the script with `--plan`, and tell the customer in two or three lines which tasks it will work, in order, what step each is at, and which are blocked.
 
 Start the run from the customer's terminal, not from inside this session: it runs for hours, and the agent's own command timeout would cut it short. The script is in this skill's folder, in whichever agent folder this project uses:
 
 ```sh
-python3 .claude/skills/st-automode/scripts/automode.py
-python3 .agents/skills/st-automode/scripts/automode.py
-python3 .kiro/skills/st-automode/scripts/automode.py
+python3 .claude/skills/st-auto-build/scripts/auto-build.py
+python3 .agents/skills/st-auto-build/scripts/auto-build.py
+python3 .kiro/skills/st-auto-build/scripts/auto-build.py
 ```
 
 Options:
@@ -61,7 +61,7 @@ It stops between steps, never mid-step, so stopping loses nothing: every step en
 | --- | --- |
 | `deploy` | The command that ships a finished feature, run with the shell from the project root. The customer's own, such as a release script. Leave it out to skip deploys. Setting it is the customer's standing approval to run it after every finished feature. |
 | `allow` | The commands step sessions may run, besides reading and editing files and committing: every command TESTING.md lists, and any build or format command a change needs. Each entry allows that command with any arguments. |
-| `push` | `false` when CONTEXT.md says never to push the branch automode works on. Default `true`. |
+| `push` | `false` when CONTEXT.md says never to push the branch auto-build works on. Default `true`. |
 
 The script passes the deploy step `ST_TASK` (the task ID) and `ST_COMMIT` (the commit it deploys) in the environment.
 
@@ -111,8 +111,8 @@ The prompt names the step and the task. Nobody is watching this session, and nob
 - **Start fresh.** Read what the step's skill says to read, and the task's Notes. Nothing else from earlier steps is in your context, and nothing needs to be.
 - **Do only this step.** When it is done, don't start the next one: the next session does.
 - **Set Notes to the next step,** with the st-tasks skill, so the next session finds it: `Design approved; code next`, `Slice 2 of 3 done; slice 3 next`, `Code done; review next`, `Review READY; finish next`.
-- **Commit, and don't push.** Commit as Commits in development.md says; automode pushes after checking the step. Leave the working tree clean: a step that ends with uncommitted changes stops the run.
-- **End with one line:** `AUTOMODE: <what this step produced>`, such as `AUTOMODE: T-014 spec Approved; the review tightened two rules.` The script prints it.
+- **Commit, and don't push.** Commit as Commits in development.md says; auto-build pushes after checking the step. Leave the working tree clean: a step that ends with uncommitted changes stops the run.
+- **End with one line:** `AUTO-BUILD: <what this step produced>`, such as `AUTO-BUILD: T-014 spec Approved; the review tightened two rules.` The script prints it.
 
 ### Each step
 
@@ -132,7 +132,7 @@ Settle it by what the question is:
 
 - **Critical input or a high-judgment decision** (Who Decides in development.md), a finding `.steel-thread/framework/reviews.md` sends to the customer, a spec mismatch users would notice, or an action the permissions refused: block the task. Mark the question in the document it belongs to, `[NEEDS DECISION: <question>]`, and add a `Blocked:` line, as st-spec-all does. Finish everything that doesn't depend on it. Block the task with the st-tasks skill, with the question and your recommendation in Notes, in terms of what changes for the customer and their users. Commit, and end.
 - **An approval of something you propose:** a DECISIONS.md entry, a CONTEXT.md term, a PRD.md change, a BACKLOG.md row, a new task, or a split: queue it in `docs/pending-approvals.md` (below) and keep going. None of these change the code, so the work doesn't wait for them.
-- **Something to tell the customer,** such as a new pattern or a decision you made: put it in the commit message and your `AUTOMODE:` line.
+- **Something to tell the customer,** such as a new pattern or a decision you made: put it in the commit message and your `AUTO-BUILD:` line.
 
 ## Pending Approvals
 

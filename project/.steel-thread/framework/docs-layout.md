@@ -11,7 +11,7 @@ docs/
   TASKS.md                      ← phases and tasks, in priority order
   BACKLOG.md                    ← future features, not yet committed work
   DECISIONS.md                  ← log of decisions and why they were made
-  pending-approvals.md          ← proposals automode queued for the customer, while any wait
+  pending-approvals.md          ← proposals auto-build queued for the customer, while any wait
   manual-tests/                 ← human-run checks, by product area
     <area>.md
     next-pass.md                ← checks waiting for the customer's next test pass
@@ -32,7 +32,7 @@ docs/
     COMMON-FAILURE-MODES.md     ← traps hit here or known for the stack
     REVIEW-PATTERNS.md
 .steel-thread/
-  config.json                   ← automode's settings: deploy command, allowed commands, push
+  config.json                   ← st-auto-build's settings: deploy command, allowed commands, push
   customizations.md             ← what this project changed in Steel Thread, and why
   review-log.md                 ← each diff review finding and what happened to it
   framework/                    ← Steel Thread itself; customize it for this project

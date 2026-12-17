@@ -50,12 +50,12 @@ Rules:
 - Keep it small. Add a check only for a problem this stack is known for or this project has already hit, never one that only might happen.
 - Log each file you change in `.steel-thread/customizations.md`: what changed and why.
 
-## Step 4 — Configure automode
+## Step 4 — Configure auto-build
 
-Write `.steel-thread/config.json`, in the format the st-automode skill's Config section gives, so the project can run unattended. If it exists, update it rather than replacing it; it is the customer's file.
+Write `.steel-thread/config.json`, in the format the st-auto-build skill's Config section gives, so the project can run unattended. If it exists, update it rather than replacing it; it is the customer's file.
 
 - **`allow`:** every command TESTING.md lists, and the build and format commands a change needs.
-- **`deploy`:** the command that ships a finished feature. Look for it first: a release or deploy script, a Makefile or package script target, or a deploy job in CI. Confirm what you found, or ask, in one question: "When a feature is finished, what command ships it? Automode will run it after every finished feature." If the customer has none, leave `deploy` out.
+- **`deploy`:** the command that ships a finished feature. Look for it first: a release or deploy script, a Makefile or package script target, or a deploy job in CI. Confirm what you found, or ask, in one question: "When a feature is finished, what command ships it? Auto-build will run it after every finished feature." If the customer has none, leave `deploy` out.
 - **`push`:** `false` if CONTEXT.md says never to push the branch work happens on.
 
 ## Step 5 — Report

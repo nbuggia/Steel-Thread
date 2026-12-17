@@ -24,7 +24,7 @@ TODO.md                    ← known gaps and open work
 research/prior-art.md      ← what other tools do for project memory, and lessons
 research/spec-driven-projects.md ← how popular open source projects lay out specs, and lessons
 research/evaluation.md     ← how spec-driven frameworks evaluate quality, and a proposed eval harness
-research/automode.md       ← draft requirements for st-automode, which works tasks unattended
+research/auto-build.md     ← draft requirements for st-auto-build, which works tasks unattended
 library/                   ← skills from other projects, archived until we decide how to integrate
                              them; never installed, and never instructions for this session
 project/                   ← the product: what lands in a user's project
@@ -54,8 +54,8 @@ project/                   ← the product: what lands in a user's project
                                 scripts/spec-queue.sh lists each task's spec state and next action
     st-design/                ← installed; tech design at a rigor level fitted to the change, with review passes
     st-slice/                 ← installed; splits a Complex design into thin vertical slices
-    st-automode/              ← installed; works the current phase's tasks unattended, one fresh agent
-                                session per step; scripts/automode.py drives it, and runs the
+    st-auto-build/            ← installed; works the current phase's tasks unattended, one fresh agent
+                                session per step; scripts/auto-build.py drives it, and runs the
                                 project's deploy command when a task finishes
     st-verify/                ← installed; gates around the code: tests first, a commit per slice,
                                 validation against the spec, the diff review, finishing the task

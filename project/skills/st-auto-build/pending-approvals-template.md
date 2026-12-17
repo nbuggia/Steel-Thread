@@ -1,6 +1,6 @@
 # Pending Approvals
 
-\[Proposals automode queued while working unattended, one section per task. Each one is written exactly as it would go into its file. Approve, change, or reject each; the agent writes the approved ones, removes a task's section once all its proposals are settled, and deletes this file when it is empty.\]
+\[Proposals auto-build queued while working unattended, one section per task. Each one is written exactly as it would go into its file. Approve, change, or reject each; the agent writes the approved ones, removes a task's section once all its proposals are settled, and deletes this file when it is empty.\]
 
 ## T-NNN \[Task title\] · YYYY-MM-DD
 
