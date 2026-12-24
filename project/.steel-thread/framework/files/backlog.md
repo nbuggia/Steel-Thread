@@ -1,6 +1,6 @@
 # docs/BACKLOG.md — Format and Rules
 
-BACKLOG.md holds the features the product may get later: deferred use cases, follow-up ideas, and requests that aren't committed work yet. Committed work is in TASKS.md. It is not read at session start, only when planning a release or closing a phase.
+BACKLOG.md holds the features the product may get later: deferred use cases, follow-up ideas, and requests that aren't committed work yet. Committed work is in TASKS.md. It is not read at session start, only when planning a release or closing a milestone.
 
 ## Format
 

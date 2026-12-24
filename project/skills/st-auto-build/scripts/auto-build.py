@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Work the current phase's tasks unattended, one step per fresh agent session.
+"""Work the current milestone's tasks unattended, one step per fresh agent session.
 
     python3 auto-build.py [--plan] [--max-tasks N] [--max-steps N]
                         [--max-minutes N] [--step-minutes N]
@@ -100,22 +100,22 @@ def split_row(line):
     return [c.strip().replace("\x01", "|") for c in cells]
 
 
-def current_phase(tasks_md):
-    """(phase heading, task rows) for the first phase heading without a ✓."""
-    phase, rows = None, []
+def current_milestone(tasks_md):
+    """(milestone heading, task rows) for the first milestone heading without a ✓."""
+    milestone, rows = None, []
     for line in tasks_md.read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
-            if phase is not None:
+            if milestone is not None:
                 break
             if "✓" not in line:
-                phase = line[3:].strip()
+                milestone = line[3:].strip()
             continue
-        if phase is not None and re.match(r"^\|\s*T-\d+\s*\|", line):
+        if milestone is not None and re.match(r"^\|\s*T-\d+\s*\|", line):
             cells = split_row(line)
             notes = "|".join(cells[4:]) if len(cells) > 4 else ""
             rows.append({"id": cells[0], "title": cells[1], "priority": cells[2],
                          "status": cells[3].lower(), "notes": notes})
-    return phase, rows
+    return milestone, rows
 
 
 def task_state(root, task):
@@ -378,7 +378,7 @@ def report(root, results, deploys, reason, log_dir):
             print("  %s at %s" % (task_id, commit))
     tasks = root / "docs" / "TASKS.md"
     if tasks.is_file():
-        _, rows = current_phase(tasks)
+        _, rows = current_milestone(tasks)
         in_flight = [t for t in rows if workable(t["status"])]
         blocked = [t for t in rows if t["status"].startswith("blocked")]
         if in_flight:
@@ -398,7 +398,7 @@ def report(root, results, deploys, reason, log_dir):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Work the current phase's tasks unattended.")
+    ap = argparse.ArgumentParser(description="Work the current milestone's tasks unattended.")
     ap.add_argument("--plan", action="store_true", help="print each task's next step and exit")
     ap.add_argument("--max-tasks", type=int, help="stop after N tasks are finished")
     ap.add_argument("--max-steps", type=int, help="stop after N steps")
@@ -416,8 +416,8 @@ def main():
     if args.plan:
         if not tasks_md.is_file():
             sys.exit("No docs/TASKS.md in %s" % root)
-        phase, rows = current_phase(tasks_md)
-        print("Current phase: %s" % (phase or "none"))
+        milestone, rows = current_milestone(tasks_md)
+        print("Current milestone: %s" % (milestone or "none"))
         print("\n".join(plan_lines(root, rows)) or "  Nothing to work.")
         return
 
@@ -426,7 +426,7 @@ def main():
     results, deploys = [], []
     started = time.monotonic()
     steps = tasks_finished = 0
-    reason = "no workable task left in the current phase"
+    reason = "no workable task left in the current milestone"
     ok = True
 
     try:
@@ -439,10 +439,10 @@ def main():
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         log_dir = Path(tempfile.mkdtemp(prefix="%s-%s-" % (root.name, stamp), dir=str(logs)))
 
-        phase, rows = current_phase(tasks_md)
-        if phase is None:
-            raise Stop("every phase is done")
-        print("Auto-build on %s, phase %s, with %s." % (root.name, phase, agent))
+        milestone, rows = current_milestone(tasks_md)
+        if milestone is None:
+            raise Stop("every milestone is done")
+        print("Auto-build on %s, milestone %s, with %s." % (root.name, milestone, agent))
         print("\n".join(plan_lines(root, rows)))
         push(root, config)  # anything committed but not yet pushed
 
@@ -453,7 +453,7 @@ def main():
             if args.max_minutes is not None and time.monotonic() - started > args.max_minutes * 60:
                 raise Stop("--max-minutes reached")
 
-            _, rows = current_phase(tasks_md)
+            _, rows = current_milestone(tasks_md)
             task = pick_task(rows)
             if task is None:
                 break
@@ -485,7 +485,7 @@ def main():
                 raise Stop("The %s step for %s made no commit. Log: %s" % (step, task["id"], log_path))
             push(root, config)
 
-            after = next((t for t in current_phase(tasks_md)[1] if t["id"] == task["id"]), None)
+            after = next((t for t in current_milestone(tasks_md)[1] if t["id"] == task["id"]), None)
             status = after["status"] if after else ""
             if finished(status):
                 tasks_finished += 1
@@ -499,7 +499,7 @@ def main():
                 print("  %s is blocked; moving on: %s" % (task["id"], after["notes"]), flush=True)
     except Stop as e:
         reason = str(e)
-        ok = reason.startswith("--max-") or reason == "every phase is done"
+        ok = reason.startswith("--max-") or reason == "every milestone is done"
     except KeyboardInterrupt:
         reason, ok = ("interrupted. A step cut short may have left uncommitted changes; "
                       "commit or discard them before the next run"), False

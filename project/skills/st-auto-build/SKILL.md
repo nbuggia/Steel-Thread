@@ -1,9 +1,9 @@
 ---
 name: st-auto-build
-description: Work through the current phase's tasks in docs/TASKS.md unattended, running each task's next development step (spec, prototype, tech design, slicing plan, code, review, finish) in a fresh agent session with the existing skills, one feature at a time, and running the project's deploy command when a feature is finished. Parks a task that needs the customer and moves on to the next. Use when the customer wants to run auto-build, work the task list unattended, or set auto-build up; and in a session auto-build started to run one step.
+description: Work through the current milestone's tasks in docs/TASKS.md unattended, running each task's next development step (spec, prototype, tech design, slicing plan, code, review, finish) in a fresh agent session with the existing skills, one feature at a time, and running the project's deploy command when a feature is finished. Parks a task that needs the customer and moves on to the next. Use when the customer wants to run auto-build, work the task list unattended, or set auto-build up; and in a session auto-build started to run one step.
 ---
 
-Auto-build runs `.steel-thread/framework/development.md` for every workable task in the current phase, without the customer. A Python script drives it: it picks the next step from the files, starts a new agent session for that step, checks what the session left behind, pushes, and moves on. Each session runs one step and ends, so no session carries another step's context.
+Auto-build runs `.steel-thread/framework/development.md` for every workable task in the current milestone, without the customer. A Python script drives it: it picks the next step from the files, starts a new agent session for that step, checks what the session left behind, pushes, and moves on. Each session runs one step and ends, so no session carries another step's context.
 
 This skill has three jobs:
 
@@ -15,7 +15,7 @@ This skill has three jobs:
 
 Check, and fix what you can:
 
-1. **The project is set up:** `docs/PRD.md` with an objective, `docs/CONTEXT.md`, `docs/engineering/ARCHITECTURE.md`, and `docs/TASKS.md` with phases. If not, use the st-whats-next skill first.
+1. **The project is set up:** `docs/PRD.md` with an objective, `docs/CONTEXT.md`, `docs/engineering/ARCHITECTURE.md`, and `docs/TASKS.md` with milestones. If not, use the st-whats-next skill first.
 2. **The config exists:** `.steel-thread/config.json` (Config, below). If it doesn't, write it now, as st-dev-setup's Configure Auto-build step says.
 3. **The working tree is clean.** Uncommitted changes belong to work in flight; ask the customer what to do with them. Auto-build refuses to start without a clean tree.
 
@@ -85,7 +85,7 @@ How each agent is run:
 
 The script and a by-hand run choose the same way, from files alone.
 
-**The task.** In the current phase of TASKS.md (the first heading without ✓), the first `in progress` task, or else the first `open` one. Skip `blocked`, `awaiting test`, `done`, and `dropped`. Finish a task, to `done` or `awaiting test`, before starting the next; a task that becomes `blocked` is left for the customer, and the next task starts. TASKS.md's status is the only test of blocked: a customer who unblocks a task there has unblocked it.
+**The task.** In the current milestone of TASKS.md (the first heading without ✓), the first `in progress` task, or else the first `open` one. Skip `blocked`, `awaiting test`, `done`, and `dropped`. Finish a task, to `done` or `awaiting test`, before starting the next; a task that becomes `blocked` is left for the customer, and the next task starts. TASKS.md's status is the only test of blocked: a customer who unblocks a task there has unblocked it.
 
 **The step,** from the task's Notes and its work entry, `docs/work/T-NNN-*/`. The first row that matches:
 

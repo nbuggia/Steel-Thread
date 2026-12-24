@@ -8,7 +8,7 @@ Where the project's documents and Steel Thread's own files live, and what each l
 docs/
   PRD.md                        ← the objective, and product intent per feature area
   CONTEXT.md                    ← vocabulary, tenets, what you must never do
-  TASKS.md                      ← phases and tasks, in priority order
+  TASKS.md                      ← milestones and tasks, in priority order
   BACKLOG.md                    ← future features, not yet committed work
   DECISIONS.md                  ← log of decisions and why they were made
   pending-approvals.md          ← proposals auto-build queued for the customer, while any wait

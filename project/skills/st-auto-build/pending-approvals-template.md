@@ -14,4 +14,4 @@
 
 - [ ] BACKLOG.md: \[feature\] · Later — \[source\]
 - [ ] CONTEXT.md: \[term\] — \[definition\]
-- [ ] TASKS.md: add \[task\] to \[phase\], \[priority\] — \[why\]
+- [ ] TASKS.md: add \[task\] to \[milestone\], \[priority\] — \[why\]

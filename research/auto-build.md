@@ -26,7 +26,7 @@ Today the customer starts each step, or each task, by hand. Moving between steps
 
 ## Use Cases
 
-1. **Run the queue.** The customer starts auto-build. It picks the first workable task in the current phase, runs each of its remaining steps in its own session, finishes it, deploys it, and moves to the next task, until no workable task is left.
+1. **Run the queue.** The customer starts auto-build. It picks the first workable task in the current milestone, runs each of its remaining steps in its own session, finishes it, deploys it, and moves to the next task, until no workable task is left.
 2. **Park a blocked task.** A step needs critical input or a high-judgment decision. The session records the question on the task and blocks it; auto-build moves to the next task that isn't blocked. The customer sees the question the next time they run st-whats-next.
 3. **Resume.** The customer stops a run, or it is killed. The next run starts from what the files and git show, never from a state file of its own. A task the customer has unblocked since comes back in its priority order.
 4. **Report.** At the end of a run, the customer sees what each task got to, the deploys, the questions waiting on them, the approvals waiting on them, and the checks waiting for a test pass.
@@ -36,16 +36,16 @@ Today the customer starts each step, or each task, by hand. Moving between steps
 ### Starting
 
 - Auto-build SHALL refuse to start with uncommitted changes, and say which files. They belong to work in flight (steel-thread.md).
-- Auto-build SHALL refuse to start unless the project is set up: an objective, CONTEXT.md, ARCHITECTURE.md, and TASKS.md with phases (st-whats-next's state table).
+- Auto-build SHALL refuse to start unless the project is set up: an objective, CONTEXT.md, ARCHITECTURE.md, and TASKS.md with milestones (st-whats-next's state table).
 - Before the first step, auto-build SHALL tell the customer the plan in two or three lines: the tasks it will work, in order, what step each is at, and which are blocked.
 
 ### Choosing the work
 
-- Auto-build SHALL work the tasks of the current phase in TASKS.md, in priority order, as st-tasks picks the current task: the first `in progress`, else the first `open`. It SHALL NOT work BACKLOG.md rows; they aren't committed work.
+- Auto-build SHALL work the tasks of the current milestone in TASKS.md, in priority order, as st-tasks picks the current task: the first `in progress`, else the first `open`. It SHALL NOT work BACKLOG.md rows; they aren't committed work.
 - Auto-build SHALL finish a task before starting the next. A task is finished when it is `done` or `awaiting test`; a test pass never holds back the next task (st-verify).
 - When the current task becomes `blocked`, auto-build SHALL move to the next task that isn't blocked. It SHALL NOT unblock a task on its own.
 - Auto-build SHALL skip `blocked`, `awaiting test`, and `dropped` tasks.
-- When the current phase has no workable task left, auto-build SHALL stop and report. It SHALL NOT close the phase or plan the next one; both need the customer.
+- When the current milestone has no workable task left, auto-build SHALL stop and report. It SHALL NOT close the milestone or plan the next one; both need the customer.
 
 ### Running a step
 
@@ -131,7 +131,7 @@ A step session runs with nobody to approve its actions, so it gets only what a s
 
 ## Not Doing
 
-- Working BACKLOG.md rows, closing phases, or planning the next release.
+- Working BACKLOG.md rows, closing milestones, or planning the next release.
 - Answering its own blocking questions, or unblocking a task.
 - Running the customer's test pass.
 - Knowing about deploy targets, environments, or rollbacks.

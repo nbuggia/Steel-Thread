@@ -1,6 +1,6 @@
 ---
 name: st-whats-next
-description: Recommend the single most valuable next step and give the customer what they need to start it. Sets up a new project one step at a time (objective, context, stack, phases), and for an established project rebuilds where they left off and what to do next. Use when starting or resuming work, or when the customer asks what's next.
+description: Recommend the single most valuable next step and give the customer what they need to start it. Sets up a new project one step at a time (objective, context, stack, milestones), and for an established project rebuilds where they left off and what to do next. Use when starting or resuming work, or when the customer asks what's next.
 ---
 
 One job: recommend the single most valuable next step, and give the customer everything they need to start it right away. One recommendation, not a menu. Offer at most one alternative, and only when it is a real contender.
@@ -9,7 +9,7 @@ The customer's files live in `docs/`: PRD.md, CONTEXT.md, TASKS.md, BACKLOG.md, 
 
 ## Step 1 — Read the state
 
-Read the objective, `docs/CONTEXT.md`, `docs/TASKS.md` from the current phase onward (skipping phases marked ✓), the headings of `docs/DECISIONS.md` and the full entries for any Active decision that touches the work in flight, and the recent git log and uncommitted changes, including changes to `docs/`. Skip what this session has already read. Never ask the customer for something these files already answer.
+Read the objective, `docs/CONTEXT.md`, `docs/TASKS.md` from the current milestone onward (skipping milestones marked ✓), the headings of `docs/DECISIONS.md` and the full entries for any Active decision that touches the work in flight, and the recent git log and uncommitted changes, including changes to `docs/`. Skip what this session has already read. Never ask the customer for something these files already answer.
 
 If there is no objective or no CONTEXT.md, first look for one the project already has, as `files/prd.md` and `files/context.md` describe, and point to it.
 
@@ -20,15 +20,15 @@ Then find the first row that matches. A skipped objective counts as done, unless
 | No objective | Setup: create the objective |
 | No CONTEXT.md | Setup: capture context |
 | No `docs/engineering/ARCHITECTURE.md` | Setup: tailor development |
-| TASKS.md has no phases | Setup: plan phases and first tasks |
+| TASKS.md has no milestones | Setup: plan milestones and first tasks |
 | The customer says the direction has changed | Reframe |
 | The current task's code is finished, and it has a work entry | Finish the task |
-| Tasks in the current phase are blocked on the customer | Answer the blocked questions |
+| Tasks in the current milestone are blocked on the customer | Answer the blocked questions |
 | `docs/pending-approvals.md` exists | Settle pending approvals |
-| Tasks await a test pass, and either the current phase has no other open work, three or more are waiting, or one has waited a week | Run the test pass |
-| Open or in-progress tasks in the current phase | Resume |
-| Every task in the current phase is done or dropped | Close the phase |
-| Every phase is done | Check against Done Means |
+| Tasks await a test pass, and either the current milestone has no other open work, three or more are waiting, or one has waited a week | Run the test pass |
+| Open or in-progress tasks in the current milestone | Resume |
+| Every task in the current milestone is done or dropped | Close the milestone |
+| Every milestone is done | Check against Done Means |
 
 ## Setup steps
 
@@ -66,13 +66,13 @@ Write `docs/CONTEXT.md` from the template. For a small project, the customer may
 
 Use the st-dev-setup skill. It learns the stack from the code, or from the objective's constraints for a new project, writes the engineering docs, and adapts the development process to the stack. Say why before starting: "This is a Tauri app, so I'll fit the design and test process to Rust, the WebView, and your targets. About ten minutes, mostly reading code."
 
-### Plan phases and first tasks
+### Plan milestones and first tasks
 
-Propose phases based on the objective: typically one phase per release of the product, each ending in something users can run. The first tasks are usually the first release's features, each starting with a spec (see `.steel-thread/framework/development.md`).
+Propose milestones based on the objective: typically one milestone per release of the product, each ending in something users can run. The first tasks are usually the first release's features, each starting with a spec (see `.steel-thread/framework/development.md`).
 
 "Based on the objective, I'd suggest three releases — [names]. Does that feel right, or should we adjust?"
 
-Then propose the first few tasks for the first phase only. Later phases get tasks when they start. Write what the customer approves with the st-tasks skill.
+Then propose the first few tasks for the first milestone only. Later milestones get tasks when they start. Write what the customer approves with the st-tasks skill.
 
 When setup is complete, go straight to Resume and recommend the first task.
 
@@ -83,7 +83,7 @@ When the customer says the direction, scope, or definition of done has changed:
 - Run the objective interview again, focused on what changed — not what you already know
 - Propose edits to the objective rather than rewriting it
 - Log the change in DECISIONS.md, superseding earlier decisions it overturns
-- Do not reset TASKS.md. Propose new phases or tasks the new direction needs, through the st-tasks skill, and flag open tasks that no longer serve the objective
+- Do not reset TASKS.md. Propose new milestones or tasks the new direction needs, through the st-tasks skill, and flag open tasks that no longer serve the objective
 - Then continue with Resume
 
 ## Resume
@@ -99,7 +99,7 @@ This is the moment the customer would otherwise spend reconstructing where they 
 
 ### Choose the next step
 
-Default to the current task, as the st-tasks skill defines it: the first task in the current phase that is in progress, or else open. Recommend something else only when it is clearly better, and say why in one sentence:
+Default to the current task, as the st-tasks skill defines it: the first task in the current milestone that is in progress, or else open. Recommend something else only when it is clearly better, and say why in one sentence:
 
 - **Work is half done** — finishing it beats starting something new
 - **A blocker can be cleared now** — if a decision would unblock a task and the objective or existing decisions already point to the answer, propose making it
@@ -126,7 +126,7 @@ A task's code is finished. Say so in one line, "T-014's code is done, so the nex
 
 ## Answer the blocked questions
 
-Tasks are waiting on the customer, often parked by an st-auto-build run. For each blocked task in the current phase, read its Notes and open its work entry's documents by path for their `[NEEDS DECISION]` markers and `Blocked:` lines. Resolve them all in one st-elevate session, grouped by task, each with your recommendation, asking first the questions whose answers settle the most. Put each one in terms of what changes for the customer and their users.
+Tasks are waiting on the customer, often parked by an st-auto-build run. For each blocked task in the current milestone, read its Notes and open its work entry's documents by path for their `[NEEDS DECISION]` markers and `Blocked:` lines. Resolve them all in one st-elevate session, grouped by task, each with your recommendation, asking first the questions whose answers settle the most. Put each one in terms of what changes for the customer and their users.
 
 Move each answer into its document, with a `Why:` line, remove the marker, and unblock the task with the st-tasks skill. Commit it all. Then come back to Choose the next step, or offer another st-auto-build run if the customer uses it.
 
@@ -136,19 +136,19 @@ An st-auto-build run queued proposals for the customer in `docs/pending-approval
 
 ## Run the test pass
 
-Checks have piled up in `docs/manual-tests/next-pass.md`, or nothing else in the phase can move until they run. Say how many tasks and checks are waiting and roughly how long they'll take, and offer to walk the customer through them: "Three tasks are waiting on your test pass — 7 checks, about 15 minutes. Want to run them now?" If they'd rather keep going, recommend the next open task instead. When they report back, use Record a Test Pass in the st-verify skill.
+Checks have piled up in `docs/manual-tests/next-pass.md`, or nothing else in the milestone can move until they run. Say how many tasks and checks are waiting and roughly how long they'll take, and offer to walk the customer through them: "Three tasks are waiting on your test pass — 7 checks, about 15 minutes. Want to run them now?" If they'd rather keep going, recommend the next open task instead. When they report back, use Record a Test Pass in the st-verify skill.
 
-## Close the phase
+## Close the milestone
 
-Every task in the current phase is done or dropped.
+Every task in the current milestone is done or dropped.
 
-- Summarize what the phase produced, in two or three lines
-- Mark the phase complete with the st-tasks skill
-- Propose the next phase. If `docs/BACKLOG.md` has Next rows, offer to plan the next release from them, with the st-spec skill. Otherwise propose the first few tasks for the next phase, with the st-tasks skill
+- Summarize what the milestone produced, in two or three lines
+- Mark the milestone complete with the st-tasks skill
+- Propose the next milestone. If `docs/BACKLOG.md` has Next rows, offer to plan the next release from them, with the st-spec skill. Otherwise propose the first few tasks for the next milestone, with the st-tasks skill
 
 ## Check against Done Means
 
-Every phase is done. Go through each Done Means criterion in the objective, or the success criteria of the file it points to, and say whether the work meets it, with evidence. If there are no criteria, summarize what the project produced instead. Then recommend one of: a new phase for what is missing, or calling the project done.
+Every milestone is done. Go through each Done Means criterion in the objective, or the success criteria of the file it points to, and say whether the work meets it, with evidence. If there are no criteria, summarize what the project produced instead. Then recommend one of: a new milestone for what is missing, or calling the project done.
 
 ## After the recommendation
 

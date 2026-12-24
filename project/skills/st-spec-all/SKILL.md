@@ -17,7 +17,7 @@ sh .agents/skills/st-spec-all/scripts/spec-queue.sh
 sh .kiro/skills/st-spec-all/scripts/spec-queue.sh
 ```
 
-It reads `docs/TASKS.md` and each task's work folder, found by its task ID (opening by path, not searching `docs/work/`), and prints one row per unfinished task, in TASKS.md order, with an `action` column. Its header comment says what each column means. If you can't run it, build the same list by hand: the unfinished tasks of unfinished phases, and for each one the `status:` line of its `spec.md` and `design.md`, and whether its `prototype/README.md` has an Answer.
+It reads `docs/TASKS.md` and each task's work folder, found by its task ID (opening by path, not searching `docs/work/`), and prints one row per unfinished task, in TASKS.md order, with an `action` column. Its header comment says what each column means. If you can't run it, build the same list by hand: the unfinished tasks of unfinished milestones, and for each one the `status:` line of its `spec.md` and `design.md`, and whether its `prototype/README.md` has an Answer.
 
 The actions:
 

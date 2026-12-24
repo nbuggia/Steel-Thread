@@ -54,7 +54,7 @@ project/                   ← the product: what lands in a user's project
                                 scripts/spec-queue.sh lists each task's spec state and next action
     st-design/                ← installed; tech design at a rigor level fitted to the change, with review passes
     st-slice/                 ← installed; splits a Complex design into thin vertical slices
-    st-auto-build/            ← installed; works the current phase's tasks unattended, one fresh agent
+    st-auto-build/            ← installed; works the current milestone's tasks unattended, one fresh agent
                                 session per step; scripts/auto-build.py drives it, and runs the
                                 project's deploy command when a task finishes
     st-verify/                ← installed; gates around the code: tests first, a commit per slice,

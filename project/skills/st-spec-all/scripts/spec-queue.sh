@@ -4,8 +4,8 @@
 #
 #   sh spec-queue.sh [project-dir]
 #
-# Prints one tab-separated row per task, in TASKS.md order (phases in order,
-# rows in priority order), after a header row. Finished phases and tasks that
+# Prints one tab-separated row per task, in TASKS.md order (milestones in order,
+# rows in priority order), after a header row. Finished milestones and tasks that
 # are done or dropped are left out. "-" means empty or not there.
 #
 # Columns: id, action, status, spec, open, prototype, design, folder, task, notes
@@ -74,7 +74,7 @@ answered() {
   ' "$1"
 }
 
-# The task rows of unfinished phases, as phase, id, task, priority, status,
+# The task rows of unfinished milestones, as milestone, id, task, priority, status,
 # notes, separated by the unit separator so empty cells survive read.
 rows() {
   US="$US" awk '
