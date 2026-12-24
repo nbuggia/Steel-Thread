@@ -8,9 +8,10 @@
 The st-auto-build skill's SKILL.md is the source of truth: how the task and the
 step are chosen (Choosing the Next Step), what a session does (Running One
 Step), the config, and the permissions. This script implements them. It keeps
-no state of its own: every decision is made from docs/TASKS.md, the task's
+no state of its own: every decision is made from the task list, the task's
 work entry, and git, so a run can stop at any step boundary and the next run
-picks up from the files.
+picks up from the files. The list is docs/TASKS.md, or another system the
+config names; st-tasks's scripts/task_list.py reads either.
 
 After each step it checks that the session committed and left a clean tree,
 then pushes. When a task is finished it runs the config's deploy command.
@@ -29,6 +30,15 @@ import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
+
+# st-tasks is installed beside this skill. No __pycache__: it would leave the
+# working tree dirty, which stops the run.
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "st-tasks" / "scripts"))
+try:
+    import task_list
+except ImportError:
+    sys.exit("auto-build needs the st-tasks skill, with its scripts/task_list.py, installed beside it.")
 
 AGENT_DIRS = {"claude": ".claude/skills", "codex": ".agents/skills", "kiro": ".kiro/skills"}
 
@@ -94,28 +104,16 @@ def slice_counts(path):
     return len(statuses), sum(1 for s in statuses if s.lower() != "done")
 
 
-def split_row(line):
-    """The cells of a Markdown table row, keeping escaped pipes."""
-    cells = line.strip().replace("\\|", "\x01").strip("|").split("|")
-    return [c.strip().replace("\x01", "|") for c in cells]
+def load_milestones(root):
+    """The milestones in the project's task list, as st-tasks reads it."""
+    try:
+        return task_list.load(root)
+    except task_list.TaskListError as e:
+        raise Stop(str(e))
 
 
-def current_milestone(tasks_md):
-    """(milestone heading, task rows) for the first milestone heading without a ✓."""
-    milestone, rows = None, []
-    for line in tasks_md.read_text(encoding="utf-8").splitlines():
-        if line.startswith("## "):
-            if milestone is not None:
-                break
-            if "✓" not in line:
-                milestone = line[3:].strip()
-            continue
-        if milestone is not None and re.match(r"^\|\s*T-\d+\s*\|", line):
-            cells = split_row(line)
-            notes = "|".join(cells[4:]) if len(cells) > 4 else ""
-            rows.append({"id": cells[0], "title": cells[1], "priority": cells[2],
-                         "status": cells[3].lower(), "notes": notes})
-    return milestone, rows
+def find_task(milestones, task_id):
+    return next((t for m in milestones for t in m["tasks"] if t["id"] == task_id), None)
 
 
 def task_state(root, task):
@@ -329,8 +327,13 @@ def deploy(root, config, task_id, log_dir):
 # ---------------------------------------------------------------------- run
 
 def preflight(root):
-    missing = [p for p in ("docs/PRD.md", "docs/CONTEXT.md", "docs/engineering/ARCHITECTURE.md",
-                           "docs/TASKS.md") if not (root / p).is_file()]
+    needed = ["docs/PRD.md", "docs/CONTEXT.md", "docs/engineering/ARCHITECTURE.md"]
+    try:
+        if task_list.setting(root) is None:
+            needed.append("docs/TASKS.md")
+    except task_list.TaskListError as e:
+        raise Stop(str(e))
+    missing = [p for p in needed if not (root / p).is_file()]
     if missing:
         raise Stop("The project isn't set up (missing %s). Run st-whats-next first."
                    % ", ".join(missing))
@@ -366,7 +369,7 @@ def plan_lines(root, rows):
     return lines
 
 
-def report(root, results, deploys, reason, log_dir):
+def report(root, milestone, results, deploys, reason, log_dir):
     print("\n== Auto-build stopped: %s" % reason)
     if results:
         print("\nSteps:")
@@ -376,9 +379,13 @@ def report(root, results, deploys, reason, log_dir):
         print("\nDeployed:")
         for task_id, commit in deploys:
             print("  %s at %s" % (task_id, commit))
-    tasks = root / "docs" / "TASKS.md"
-    if tasks.is_file():
-        _, rows = current_milestone(tasks)
+    try:
+        milestones = load_milestones(root)
+    except Stop:
+        milestones = []  # already the reason, or the project isn't set up
+    now = next((m for m in milestones if m["name"] == milestone), None) or task_list.current(milestones)
+    if now:
+        rows = now["tasks"]
         in_flight = [t for t in rows if workable(t["status"])]
         blocked = [t for t in rows if t["status"].startswith("blocked")]
         if in_flight:
@@ -411,19 +418,19 @@ def main():
     args = ap.parse_args()
 
     root = Path(args.project).resolve()
-    tasks_md = root / "docs" / "TASKS.md"
 
     if args.plan:
-        if not tasks_md.is_file():
-            sys.exit("No docs/TASKS.md in %s" % root)
-        milestone, rows = current_milestone(tasks_md)
-        print("Current milestone: %s" % (milestone or "none"))
-        print("\n".join(plan_lines(root, rows)) or "  Nothing to work.")
+        try:
+            now = task_list.current(load_milestones(root))
+        except Stop as e:
+            sys.exit(str(e))
+        print("Current milestone: %s" % (now["name"] if now else "none"))
+        print("\n".join(plan_lines(root, now["tasks"] if now else [])) or "  Nothing to work.")
         return
 
     logs = Path(tempfile.gettempdir()) / "st-auto-build"
     log_dir = logs / root.name  # replaced by a fresh folder once the checks pass
-    results, deploys = [], []
+    milestone, results, deploys = None, [], []
     started = time.monotonic()
     steps = tasks_finished = 0
     reason = "no workable task left in the current milestone"
@@ -439,9 +446,10 @@ def main():
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         log_dir = Path(tempfile.mkdtemp(prefix="%s-%s-" % (root.name, stamp), dir=str(logs)))
 
-        milestone, rows = current_milestone(tasks_md)
-        if milestone is None:
+        now = task_list.current(load_milestones(root))
+        if now is None:
             raise Stop("every milestone is done")
+        milestone, rows = now["name"], now["tasks"]
         print("Auto-build on %s, milestone %s, with %s." % (root.name, milestone, agent))
         print("\n".join(plan_lines(root, rows)))
         push(root, config)  # anything committed but not yet pushed
@@ -453,8 +461,11 @@ def main():
             if args.max_minutes is not None and time.monotonic() - started > args.max_minutes * 60:
                 raise Stop("--max-minutes reached")
 
-            _, rows = current_milestone(tasks_md)
-            task = pick_task(rows)
+            # A finished milestone ends the run: the customer closes it and plans the next.
+            now = task_list.current(load_milestones(root))
+            if now is None or now["name"] != milestone:
+                break
+            task = pick_task(now["tasks"])
             if task is None:
                 break
             s = task_state(root, task)
@@ -481,12 +492,15 @@ def main():
             if changes:
                 raise Stop("The %s step for %s left uncommitted changes:\n%s"
                            % (step, task["id"], changes))
-            if head(root) == before:
+            after = find_task(load_milestones(root), task["id"])
+            if after is None:
+                raise Stop("%s is no longer in the task list. Log: %s" % (task["id"], log_path))
+            status = after["status"]
+            # A task kept outside the repository can move with nothing to commit.
+            if head(root) == before and (status, after["notes"]) == (task["status"], task["notes"]):
                 raise Stop("The %s step for %s made no commit. Log: %s" % (step, task["id"], log_path))
             push(root, config)
 
-            after = next((t for t in current_milestone(tasks_md)[1] if t["id"] == task["id"]), None)
-            status = after["status"] if after else ""
             if finished(status):
                 tasks_finished += 1
                 commit = deploy(root, config, task["id"], log_dir)
@@ -503,7 +517,7 @@ def main():
     except KeyboardInterrupt:
         reason, ok = ("interrupted. A step cut short may have left uncommitted changes; "
                       "commit or discard them before the next run"), False
-    report(root, results, deploys, reason, log_dir)
+    report(root, milestone, results, deploys, reason, log_dir)
     sys.exit(0 if ok else 1)
 
 

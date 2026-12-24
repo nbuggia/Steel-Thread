@@ -46,7 +46,9 @@ project/                   ← the product: what lands in a user's project
     st-whats-next/SKILL.md    ← installed; setup, resume, and recommend the next step
     st-elevate/SKILL.md       ← installed; interview that clarifies intent and stress-tests plans
     st-crit/SKILL.md          ← installed; expert review of a spec, design, diagnosis, or diff
-    st-tasks/SKILL.md         ← installed; owns TASKS.md: its format and every change to it
+    st-tasks/                 ← installed; owns the task list: TASKS.md's format and every change to it, and
+                                other-task-systems.md for a project whose tasks live elsewhere;
+                                scripts/task_list.py reads either for the other scripts
     st-dev-setup/SKILL.md     ← installed; tailors the development process to a project's stack
     st-update/SKILL.md        ← installed; merges a new version into customized files
     st-spec/                  ← installed; a task's behavior delta, process in SKILL.md, format in spec-template.md

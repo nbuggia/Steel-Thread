@@ -1,6 +1,6 @@
 ---
 name: st-spec-all
-description: Go through every unfinished task in docs/TASKS.md and get each one's spec to Approved, building the prototypes the specs call for, so the work ahead is specified before coding starts. Decides which tasks need no spec, keeps going past anything only the customer can answer, and resolves all of those questions together at the end. Use when the customer wants every task specced, a release specified up front, or the spec backlog cleared.
+description: Go through every unfinished task in the project's task list and get each one's spec to Approved, building the prototypes the specs call for, so the work ahead is specified before coding starts. Decides which tasks need no spec, keeps going past anything only the customer can answer, and resolves all of those questions together at the end. Use when the customer wants every task specced, a release specified up front, or the spec backlog cleared.
 ---
 
 Runs step 1 of `.steel-thread/framework/development.md`, and step 2 where it applies, for every unfinished task in turn. Each task's spec is written exactly as the st-spec skill writes one, with its review; this skill only decides the order, what to skip, and what to do when a task is blocked, so one stuck task never stops the rest.
@@ -17,7 +17,7 @@ sh .agents/skills/st-spec-all/scripts/spec-queue.sh
 sh .kiro/skills/st-spec-all/scripts/spec-queue.sh
 ```
 
-It reads `docs/TASKS.md` and each task's work folder, found by its task ID (opening by path, not searching `docs/work/`), and prints one row per unfinished task, in TASKS.md order, with an `action` column. Its header comment says what each column means. If you can't run it, build the same list by hand: the unfinished tasks of unfinished milestones, and for each one the `status:` line of its `spec.md` and `design.md`, and whether its `prototype/README.md` has an Answer.
+It reads the task list (`docs/TASKS.md`, or the system `.steel-thread/config.json` names) and each task's work folder, found by its task ID (opening by path, not searching `docs/work/`), and prints one row per unfinished task, in TASKS.md order, with an `action` column. Its header comment says what each column means. If you can't run it, build the same list by hand: the unfinished tasks of unfinished milestones, and for each one the `status:` line of its `spec.md` and `design.md`, and whether its `prototype/README.md` has an Answer.
 
 The actions:
 

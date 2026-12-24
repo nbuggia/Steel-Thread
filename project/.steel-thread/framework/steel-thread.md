@@ -8,7 +8,7 @@ These never bend. The rest of this manual explains them and covers the judgment 
 
 1. **Orient before you respond.** Run the Session Start Protocol below before your first reply.
 2. **The customer's files change only with their approval:** PRD.md, CONTEXT.md, TASKS.md, BACKLOG.md, and DECISIONS.md. Marking progress on a task, and adding a bug task that meets the bar in Leftovers in `.steel-thread/framework/reviews.md`, are the exceptions. A task's changes to them can wait for its finish, where the customer approves them together; Who Decides in `.steel-thread/framework/development.md` says which. `docs/engineering/CONVENTIONS.md` is theirs to read and steer, but you keep it: change it and tell them, as its rules say.
-3. **Change TASKS.md only through the st-tasks skill.** Before you first create or edit PRD.md, CONTEXT.md, BACKLOG.md, DECISIONS.md, CONVENTIONS.md, or customizations.md in a session, read its rules in `.steel-thread/framework/files/`.
+3. **Change the task list only through the st-tasks skill.** Before you first create or edit PRD.md, CONTEXT.md, BACKLOG.md, DECISIONS.md, CONVENTIONS.md, or customizations.md in a session, read its rules in `.steel-thread/framework/files/`.
 4. **Identify the complexity of every code change before you start it.** Read `.steel-thread/framework/development.md`, set the rigor level, and say which criterion decided it.
 5. **Never search** `docs/work/`**.** It is scaffolding. Open an entry only by its path, and never treat a done one as current behavior.
 6. **Every Simple and Complex diff gets an st-crit review before the task is done.**
@@ -23,6 +23,8 @@ The project's memory lives in files; keep them current as you work. The customer
 
 All-caps files are the customer's: they read and shape them, and you maintain them with their approval, except as Hard Rule 2 says. Lowercase files are working files you maintain on your own.
 
+**The task list** is `docs/TASKS.md`, unless `.steel-thread/config.json` has a `tasks` setting naming another system. Then wherever this manual or a skill says TASKS.md, it means the tasks there, and `other-task-systems.md` in the st-tasks skill's folder says how to work with them.
+
 **The objective** is the sections of `docs/PRD.md` above its first feature. Wherever this manual or a skill says to read the objective, read those.
 
 ## Session Start Protocol
@@ -30,7 +32,7 @@ All-caps files are the customer's: they read and shape them, and you maintain th
 Run this silently.
 
 1. **Read docs/CONTEXT.md.** When a tenet settles a question, apply it and name the tenet instead of asking.
-2. **Find the work in flight:** the `in progress` tasks in docs/TASKS.md, with their Notes, and `git status` for uncommitted changes. Read nothing else of TASKS.md, and not the git log.
+2. **Find the work in flight:** the `in progress` tasks in the task list, with their Notes, and `git status` for uncommitted changes. If `.steel-thread/config.json` has a `tasks` setting, run `python3 <skills folder>/st-tasks/scripts/task_list.py --in-progress`; otherwise read them in docs/TASKS.md, and nothing else of it. Don't read the git log.
 3. **If something is in flight, open with one line about it,** then answer what the customer said: "T-012 is mid-slice 2 — the crop lookup — with uncommitted changes in `src/lookup.rs`. Pick up there?" If nothing is, say nothing about it.
 
 Uncommitted changes belong to the work in flight. Don't mix them into unrelated work or commit them with it; ask first.
@@ -39,7 +41,7 @@ When the customer asks what's next or where things stand, or wants to resume wit
 
 ## Where State Lives
 
-The customer can close the terminal at any moment, so keep the project's state in the files that own it, as you work: TASKS.md, DECISIONS.md, the work entry, and git. There is no separate session note.
+The customer can close the terminal at any moment, so keep the project's state in the files that own it, as you work: the task list, DECISIONS.md, the work entry, and git. There is no separate session note.
 
 - **Before a stop or a long step,** make sure the task in progress names its very next step in Notes, and commit finished work and Steel Thread's files (Commits in development.md).
 - **Write anything a returning session needs into the document it belongs to:** the spec, the design, or a task's Notes. If it fits none of them, it probably doesn't need keeping.

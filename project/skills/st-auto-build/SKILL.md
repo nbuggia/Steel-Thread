@@ -1,6 +1,6 @@
 ---
 name: st-auto-build
-description: Work through the current milestone's tasks in docs/TASKS.md unattended, running each task's next development step (spec, prototype, tech design, slicing plan, code, review, finish) in a fresh agent session with the existing skills, one feature at a time, and running the project's deploy command when a feature is finished. Parks a task that needs the customer and moves on to the next. Use when the customer wants to run auto-build, work the task list unattended, or set auto-build up; and in a session auto-build started to run one step.
+description: Work through the current milestone's tasks unattended, running each task's next development step (spec, prototype, tech design, slicing plan, code, review, finish) in a fresh agent session with the existing skills, one feature at a time, and running the project's deploy command when a feature is finished. Parks a task that needs the customer and moves on to the next. Use when the customer wants to run auto-build, work the task list unattended, or set auto-build up; and in a session auto-build started to run one step.
 ---
 
 Auto-build runs `.steel-thread/framework/development.md` for every workable task in the current milestone, without the customer. A Python script drives it: it picks the next step from the files, starts a new agent session for that step, checks what the session left behind, pushes, and moves on. Each session runs one step and ends, so no session carries another step's context.
@@ -15,7 +15,7 @@ This skill has three jobs:
 
 Check, and fix what you can:
 
-1. **The project is set up:** `docs/PRD.md` with an objective, `docs/CONTEXT.md`, `docs/engineering/ARCHITECTURE.md`, and `docs/TASKS.md` with milestones. If not, use the st-whats-next skill first.
+1. **The project is set up:** `docs/PRD.md` with an objective, `docs/CONTEXT.md`, `docs/engineering/ARCHITECTURE.md`, and a task list with milestones (`docs/TASKS.md`, or the system the config's `tasks` names). If not, use the st-whats-next skill first.
 2. **The config exists:** `.steel-thread/config.json` (Config, below). If it doesn't, write it now, as st-dev-setup's Configure Auto-build step says.
 3. **The working tree is clean.** Uncommitted changes belong to work in flight; ask the customer what to do with them. Auto-build refuses to start without a clean tree.
 
@@ -61,6 +61,7 @@ It stops between steps, never mid-step, so stopping loses nothing: every step en
 | --- | --- |
 | `deploy` | The command that ships a finished feature, run with the shell from the project root. The customer's own, such as a release script. Leave it out to skip deploys. Setting it is the customer's standing approval to run it after every finished feature. |
 | `allow` | The commands step sessions may run, besides reading and editing files and committing: every command TESTING.md lists, and any build or format command a change needs. Each entry allows that command with any arguments. |
+| `tasks` | The system the project keeps its tasks in, if it isn't `docs/TASKS.md`. Its format is in `other-task-systems.md` in the st-tasks skill's folder. `allow` then also needs the commands that list and change those tasks. |
 | `push` | `false` when CONTEXT.md says never to push the branch auto-build works on. Default `true`. |
 
 The script passes the deploy step `ST_TASK` (the task ID) and `ST_COMMIT` (the commit it deploys) in the environment.
@@ -85,7 +86,7 @@ How each agent is run:
 
 The script and a by-hand run choose the same way, from files alone.
 
-**The task.** In the current milestone of TASKS.md (the first heading without ✓), the first `in progress` task, or else the first `open` one. Skip `blocked`, `awaiting test`, `done`, and `dropped`. Finish a task, to `done` or `awaiting test`, before starting the next; a task that becomes `blocked` is left for the customer, and the next task starts. TASKS.md's status is the only test of blocked: a customer who unblocks a task there has unblocked it.
+**The task.** In the current milestone of the task list (in TASKS.md, the first heading without ✓; in another system, the first with an unfinished task), the first `in progress` task, or else the first `open` one. Skip `blocked`, `awaiting test`, `done`, and `dropped`. Finish a task, to `done` or `awaiting test`, before starting the next; a task that becomes `blocked` is left for the customer, and the next task starts. The task's status is the only test of blocked: a customer who unblocks a task there has unblocked it.
 
 **The step,** from the task's Notes and its work entry, `docs/work/T-NNN-*/`. The first row that matches:
 
@@ -111,7 +112,7 @@ The prompt names the step and the task. Nobody is watching this session, and nob
 - **Start fresh.** Read what the step's skill says to read, and the task's Notes. Nothing else from earlier steps is in your context, and nothing needs to be.
 - **Do only this step.** When it is done, don't start the next one: the next session does.
 - **Set Notes to the next step,** with the st-tasks skill, so the next session finds it: `Design approved; code next`, `Slice 2 of 3 done; slice 3 next`, `Code done; review next`, `Review READY; finish next`.
-- **Commit, and don't push.** Commit as Commits in development.md says; auto-build pushes after checking the step. Leave the working tree clean: a step that ends with uncommitted changes stops the run.
+- **Commit, and don't push.** Commit as Commits in development.md says; auto-build pushes after checking the step. Leave the working tree clean: a step that ends with uncommitted changes stops the run. So does one that neither commits nor changes the task.
 - **End with one line:** `AUTO-BUILD: <what this step produced>`, such as `AUTO-BUILD: T-014 spec Approved; the review tightened two rules.` The script prints it.
 
 ### Each step

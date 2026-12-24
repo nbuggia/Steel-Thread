@@ -1,10 +1,13 @@
 #!/bin/sh
-# List every unfinished task in docs/TASKS.md with how far its spec and
+# List every unfinished task in the project's task list with how far its spec and
 # prototype have got, and the next action for the st-spec-all skill.
 #
 #   sh spec-queue.sh [project-dir]
 #
-# Prints one tab-separated row per task, in TASKS.md order (milestones in order,
+# The list is docs/TASKS.md, or another system .steel-thread/config.json names;
+# then the st-tasks skill's task_list.py reads it, which needs python3.
+#
+# Prints one tab-separated row per task, in the list's order (milestones in order,
 # rows in priority order), after a header row. Finished milestones and tasks that
 # are done or dropped are left out. "-" means empty or not there.
 #
@@ -29,7 +32,15 @@ set -eu
 
 ROOT=${1:-.}
 TASKS="$ROOT/docs/TASKS.md"
-if [ ! -f "$TASKS" ]; then
+CONFIG="$ROOT/.steel-thread/config.json"
+READER="$(dirname "$0")/../../st-tasks/scripts/task_list.py"
+
+ELSEWHERE=
+if [ -f "$CONFIG" ] && grep -q '"tasks"[[:space:]]*:' "$CONFIG"; then
+  # Read it now, so that a list that can't be read stops here and says why.
+  ELSEWHERE=1
+  LISTED=$(python3 "$READER" --rows --project "$ROOT")
+elif [ ! -f "$TASKS" ]; then
   echo "No docs/TASKS.md in $ROOT" >&2
   exit 1
 fi
@@ -74,9 +85,13 @@ answered() {
   ' "$1"
 }
 
-# The task rows of unfinished milestones, as milestone, id, task, priority, status,
-# notes, separated by the unit separator so empty cells survive read.
+# The task rows of unfinished milestones, as id, task, priority, status, notes,
+# separated by the unit separator so empty cells survive read.
 rows() {
+  if [ -n "$ELSEWHERE" ]; then
+    if [ -n "$LISTED" ]; then printf '%s\n' "$LISTED"; fi
+    return
+  fi
   US="$US" awk '
     BEGIN { US = ENVIRON["US"] }
     /^##[ \t]/ {

@@ -1,9 +1,11 @@
 ---
 name: st-tasks
-description: Add, start, block, finish, reorder, and plan tasks and milestones in docs/TASKS.md, keeping its format. Use whenever TASKS.md changes — another skill or the conversation produced work to track, a task's status changed, a milestone starts or ends — or when the customer asks to see, add, or reprioritize tasks.
+description: Add, start, block, finish, reorder, and plan tasks and milestones in the project's task list - docs/TASKS.md, or the task system the project already uses. Use whenever the task list changes — another skill or the conversation produced work to track, a task's status changed, a milestone starts or ends — or when the customer asks to see, add, or reprioritize tasks.
 ---
 
 TASKS.md is the project's plan: milestones in order, and tasks in priority order within them. It lives at `docs/TASKS.md`. Every change to it goes through this skill, so the format stays exact for the session start and the other skills that read it. If it does not exist, create it from `.steel-thread/framework/templates/TASKS.md`.
+
+**If `.steel-thread/config.json` has a `tasks` setting,** the project keeps its tasks in another system instead. Read `other-task-systems.md` in this skill's folder before changing anything: it says which of the rules below still hold. Read it too when the customer wants to use such a system.
 
 ## Format
 

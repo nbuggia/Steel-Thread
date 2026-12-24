@@ -68,6 +68,8 @@ Use the st-dev-setup skill. It learns the stack from the code, or from the objec
 
 ### Plan milestones and first tasks
 
+If the project shows signs of a task system already in use, such as issues cited in commits or a tasks file, ask once whether Steel Thread should keep its tasks there instead of in `docs/TASKS.md`: "You already track work in GitHub Issues. Should I keep our tasks there, or in a file in this repo?" If there, set it up as `other-task-systems.md` in the st-tasks skill's folder says.
+
 Propose milestones based on the objective: typically one milestone per release of the product, each ending in something users can run. The first tasks are usually the first release's features, each starting with a spec (see `.steel-thread/framework/development.md`).
 
 "Based on the objective, I'd suggest three releases — [names]. Does that feel right, or should we adjust?"
