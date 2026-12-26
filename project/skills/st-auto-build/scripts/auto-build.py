@@ -16,12 +16,15 @@ config names; st-tasks's scripts/task_list.py reads either.
 After each step it checks that the session committed and left a clean tree,
 then pushes. When a task is finished it runs the config's deploy command.
 It stops on a failed check, a rejected push, a failed deploy, a step that
-made no progress, or a cap. Python 3.8 or later, standard library only.
+made no progress, or a cap. While it runs it keeps the computer awake, on
+macOS and Linux, and on macOS a review, finish, or deploy waits for an
+unlocked screen. Python 3.8 or later, standard library only.
 """
 
 import argparse
 import json
 import os
+import plistlib
 import re
 import shutil
 import subprocess
@@ -41,6 +44,11 @@ except ImportError:
     sys.exit("auto-build needs the st-tasks skill, with its scripts/task_list.py, installed beside it.")
 
 AGENT_DIRS = {"claude": ".claude/skills", "codex": ".agents/skills", "kiro": ".kiro/skills"}
+
+# Steps that may drive the app's own UI, such as native UI tests, and so need an
+# unlocked screen on macOS; a deploy waits too, since building an installer can.
+UNLOCKED_STEPS = ("review", "finish")
+UNLOCK_POLL_SECONDS = 60
 
 # Commands every step session may run, besides reading and editing files.
 GIT_ALLOWED = ["git add", "git commit", "git status", "git diff", "git log", "git show",
@@ -404,6 +412,64 @@ def report(root, milestone, results, deploys, reason, log_dir):
         print("\nLogs: %s" % log_dir)
 
 
+def keep_awake():
+    """Keep the computer from sleeping, and the screen from locking, until this
+    process ends, so a run isn't cut off mid-step: `caffeinate` on macOS,
+    `systemd-inhibit` on Linux. Each watches this process's ID and lets go when
+    it exits, even if it's killed. Returns the helper process, or None where
+    neither tool is available."""
+    pid = str(os.getpid())
+    if sys.platform == "darwin" and shutil.which("caffeinate"):
+        # Display, idle, disk, and system sleep.
+        cmd = ["caffeinate", "-dims", "-w", pid]
+    elif sys.platform.startswith("linux") and shutil.which("systemd-inhibit"):
+        # `tail --pid` (GNU) exits when this process does, ending the inhibitor.
+        cmd = ["systemd-inhibit", "--what=idle:sleep", "--who=st-auto-build",
+               "--why=Working tasks unattended", "--mode=block",
+               "tail", "--pid=" + pid, "-f", "/dev/null"]
+    else:
+        return None
+    try:
+        return subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL)
+    except OSError:
+        return None
+
+
+def screen_locked():
+    """True when macOS reports the console user's screen locked, from `ioreg`'s
+    IOConsoleUsers[*].CGSSessionScreenIsLocked. Anywhere else, or when ioreg
+    is missing, fails, or doesn't say, it counts as unlocked."""
+    if sys.platform != "darwin" or not shutil.which("ioreg"):
+        return False
+    try:
+        out = subprocess.run(["ioreg", "-n", "Root", "-d1", "-a"], capture_output=True,
+                             timeout=30)
+        data = plistlib.loads(out.stdout) if out.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError, ValueError, plistlib.InvalidFileException):
+        return False
+    users = data.get("IOConsoleUsers") if isinstance(data, dict) else None
+    if not isinstance(users, list):
+        return False
+    return any(isinstance(u, dict) and u.get("CGSSessionScreenIsLocked") is True for u in users)
+
+
+def wait_for_unlock(what, deadline):
+    """Wait while the screen is locked, before `what` (such as `T-014 review`).
+    No session is running, so nothing is left uncommitted. `deadline` is the
+    monotonic time --max-minutes ends the run, or None."""
+    if not screen_locked():
+        return
+    print("  waiting for the screen to be unlocked before %s" % what, flush=True)
+    while screen_locked():
+        left = None if deadline is None else deadline - time.monotonic()
+        if left is not None and left <= 0:
+            raise Stop("--max-minutes reached while waiting for the screen to be unlocked "
+                       "before %s" % what)
+        time.sleep(UNLOCK_POLL_SECONDS if left is None else min(UNLOCK_POLL_SECONDS, left))
+    print("  screen unlocked", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Work the current milestone's tasks unattended.")
     ap.add_argument("--plan", action="store_true", help="print each task's next step and exit")
@@ -432,9 +498,11 @@ def main():
     log_dir = logs / root.name  # replaced by a fresh folder once the checks pass
     milestone, results, deploys = None, [], []
     started = time.monotonic()
+    deadline = None if args.max_minutes is None else started + args.max_minutes * 60
     steps = tasks_finished = 0
     reason = "no workable task left in the current milestone"
     ok = True
+    awake = keep_awake()
 
     try:
         config = preflight(root)
@@ -483,6 +551,8 @@ def main():
             log_path = log_dir / ("%02d-%s-%s.log" % (steps, task["id"], step))
             print("\n[%s] %s %s: %s ..." % (datetime.now().strftime("%H:%M"), task["id"], step,
                                             task["title"]), flush=True)
+            if step in UNLOCKED_STEPS:
+                wait_for_unlock("%s %s" % (task["id"], step), deadline)
             line = run_step(agent, root, step, s, config.get("allow", []), args.trust_all,
                             log_path, args.step_minutes * 60)
             print("  " + line, flush=True)
@@ -503,6 +573,8 @@ def main():
 
             if finished(status):
                 tasks_finished += 1
+                if config.get("deploy"):
+                    wait_for_unlock("%s deploy" % task["id"], deadline)
                 commit = deploy(root, config, task["id"], log_dir)
                 if commit:
                     deploys.append((task["id"], commit))
@@ -517,6 +589,9 @@ def main():
     except KeyboardInterrupt:
         reason, ok = ("interrupted. A step cut short may have left uncommitted changes; "
                       "commit or discard them before the next run"), False
+    finally:
+        if awake is not None:
+            awake.terminate()
     report(root, milestone, results, deploys, reason, log_dir)
     sys.exit(0 if ok else 1)
 
