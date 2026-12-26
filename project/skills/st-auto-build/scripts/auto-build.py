@@ -415,7 +415,7 @@ def report(root, milestone, results, deploys, reason, log_dir):
 def keep_awake():
     """Keep the computer from sleeping, and the screen from locking, until this
     process ends, so a run isn't cut off mid-step: `caffeinate` on macOS,
-    `systemd-inhibit` on Linux. Each watches this process's ID and lets go when
+    `systemd-inhibit` on Linux, which also keeps a closed lid from suspending. Each watches this process's ID and lets go when
     it exits, even if it's killed. Returns the helper process, or None where
     neither tool is available."""
     pid = str(os.getpid())
@@ -424,7 +424,8 @@ def keep_awake():
         cmd = ["caffeinate", "-dims", "-w", pid]
     elif sys.platform.startswith("linux") and shutil.which("systemd-inhibit"):
         # `tail --pid` (GNU) exits when this process does, ending the inhibitor.
-        cmd = ["systemd-inhibit", "--what=idle:sleep", "--who=st-auto-build",
+        # The lid too: some distributions (Fedora) ignore a sleep lock for it.
+        cmd = ["systemd-inhibit", "--what=idle:sleep:handle-lid-switch", "--who=st-auto-build",
                "--why=Working tasks unattended", "--mode=block",
                "tail", "--pid=" + pid, "-f", "/dev/null"]
     else:
