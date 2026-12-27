@@ -46,6 +46,23 @@ Status is exactly one of these values:
 | `done YYYY-MM-DD` | Finished | The task's last code commit, if the project uses version control, and any D- and FM- IDs it added. Never a path into `docs/work/`. |
 | `dropped YYYY-MM-DD` | No longer matters | Why |
 
+### Writing Notes for the Customer
+
+The customer reads Notes in the task list, without having seen the work. Write them so they make sense on their own:
+
+- **Start with what changes for people using the product,** or what is wrong today.
+- **Then say what you need from the customer,** if anything: the decision itself, not only where it is written.
+- **Use plain words.** Leave out rigor levels and step names, and explain a decision or a rule instead of citing only its number.
+- **Put the agent's next step last,** on a line of its own that starts `Agent:`. That line is for the next session and the scripts, so phrases such as `Code done; review next` or `No spec: internal refactor` go there, and so do a finished task's commit and decision IDs.
+
+A cell in TASKS.md has room for one phrase and no lines, so there Notes hold only what the table above says, without `Agent:`. In another task system, the field has room for all of it, in one to four sentences:
+
+```text
+"Show in Files" opens the side panel even when you chose to have the file list open as a popup. It will open the popup instead, on that file's row.
+Needs your approval: this reverses the earlier decision that it always opens the side panel.
+Agent: Code done; review next
+```
+
 The current task is the first row in the current milestone that is `in progress`, or else the first that is `open`. Blocked and awaiting-test tasks are skipped: neither has work the agent can do.
 
 ## Changes

@@ -113,7 +113,7 @@ The prompt names the step and the task. Nobody is watching this session, and nob
 
 - **Start fresh.** Read what the step's skill says to read, and the task's Notes. Nothing else from earlier steps is in your context, and nothing needs to be.
 - **Do only this step.** When it is done, don't start the next one: the next session does.
-- **Set Notes to the next step,** with the st-tasks skill, so the next session finds it: `Design approved; code next`, `Slice 2 of 3 done; slice 3 next`, `Code done; review next`, `Review READY; finish next`.
+- **Set the next step in Notes,** with the st-tasks skill, so the next session finds it. Outside TASKS.md it goes on the `Agent:` line, and the rest of Notes is for the customer: keep it true, in plain words, as Writing Notes for the Customer there says. The steps are `Design approved; code next`, `Slice 2 of 3 done; slice 3 next`, `Code done; review next`, `Review READY; finish next`.
 - **Commit, and don't push.** Commit as Commits in development.md says; auto-build pushes after checking the step. Leave the working tree clean: a step that ends with uncommitted changes stops the run. So does one that neither commits nor changes the task.
 - **End with one line:** `AUTO-BUILD: <what this step produced>`, such as `AUTO-BUILD: T-014 spec Approved; the review tightened two rules.` The script prints it.
 
