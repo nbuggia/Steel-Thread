@@ -1,6 +1,6 @@
 ---
 name: st-verify
-description: The gates around writing a Simple or Complex task's code from its Approved design — tests first, a commit per slice, validation against the spec and design, the diff review — then finishing the task by applying the design's Lasting Changes, and closing it once the customer's test pass succeeds. Use once a task's design is Approved and before writing its code, when resuming work on a slice, when asked to implement a planned change, when a task's code is done but its Lasting Changes aren't applied, or when the customer reports the results of a test pass.
+description: The gates around writing a Simple or Complex task's code from its Approved design — tests first, a commit per slice, validation against the spec and design, the diff review — then finishing the task by applying the design's Lasting Changes, and closing it once the customer's test pass succeeds. Use once a task's design is Approved and before writing its code, when resuming work on a slice, when asked to implement a planned change, when a task's code is done but its Lasting Changes aren't applied, or when the customer reports the results of a test pass or bugs they found testing a task.
 ---
 
 This is steps 5 and 6 of `.steel-thread/framework/development.md`. A Trivial change doesn't use this skill; follow Trivial Changes there. Start only from an Approved design, or an Approved slicing plan at Complex rigor.
@@ -36,7 +36,7 @@ When the verdict is READY and no mismatch is open, finish the task.
 
 ## Finish the task
 
-This is step 6. **Skip when:** the task is Trivial, or has no work entry. A task with a work entry is not done until its design's Lasting Changes are applied.
+This is step 6. **Skip when:** the task is Trivial, or has no work entry. A task with a work entry is not done until its design's Lasting Changes are applied. If its `bugs.md` has an unticked item, settle it first, as Bugs from the Customer below says.
 
 1. **Apply the Lasting Changes.** Write each row of the design's Lasting Changes into the document it names, describing what was actually built. Create what doesn't exist yet: CONTRACTS.md from st-dev-setup's `contracts-template.md`, or the feature's PRD section in the format `.steel-thread/framework/files/prd.md` gives. Nothing else from the planning docs needs saving: the spec's rules already live in the tests and manual tests you just validated, and the evidence is in the commit messages.
 2. **Settle the leftovers.** Take every IDEA, Reviewer Idea, and open DEFER from the task's reviews through Leftovers in `.steel-thread/framework/reviews.md`, and log each outcome.
@@ -56,8 +56,31 @@ Run every check you can before the task gets here. A check can wait for the cust
 
 When the customer reports what they ran, or ticks checks in next-pass.md, go through each task section in it:
 
-- **Every check passed:** remove the section, and mark the task `done` with the st-tasks skill, citing its last code commit and the D- and FM- IDs it added.
+- **Every check passed,** and the task's `bugs.md` has no unticked item: remove the section, and mark the task `done` with the st-tasks skill, citing its last code commit and the D- and FM- IDs it added.
 - **A check failed:** the task's code has a bug. Remove the checks that passed, set the task to `in progress` with the failure in Notes, and fix it as a bug (Bugs in development.md), sized and reviewed like any other, inside the same task and work entry. Then set the task back to `awaiting test` with today's date; the failed check stays queued for the next pass.
 - **A check wasn't run:** leave it.
+- **They found something no check covers:** add it to the task's `bugs.md`, and settle it as Bugs from the Customer says.
 
 Delete next-pass.md once it has no sections. Commit it with TASKS.md, and say in one line which tasks closed and which reopened.
+
+## Bugs from the Customer
+
+What the customer finds using a task's build goes in its work entry's `bugs.md`, in the format Notes and Bug Lists in `.steel-thread/framework/docs-layout.md` gives. They may write it themselves, or tell you: then add one item per problem, in their words, before fixing any. If the task was `awaiting test`, set it to `in progress` with the st-tasks skill, with `Bugs from testing; N left in bugs.md` in Notes.
+
+Sort every unticked item before you fix one, since two may share a cause, and tell the customer in a few lines how you sorted them:
+
+- **A bug:** the product doesn't do what the spec or an existing promise says, or is plainly broken. Fix it inside this task, as Bugs in development.md says, sized on its own.
+- **A change to what was specced:** the build matches the spec, and the customer now wants something else. If it is small and serves this task's purpose, change the spec's rule first, then the code. Otherwise propose a task for it.
+- **A new idea:** propose it for BACKLOG.md.
+
+When you can't tell a bug from a change, check the spec, not the code. An item you can't reproduce or would turn down is the customer's to settle: say what you tried or why, and leave it unticked until they answer.
+
+Tick an item, and add its outcome after an arrow, only when one of these is true:
+
+- `→ fixed`: a test or a check you ran shows it. If only a person can judge the fix, also queue a check in next-pass.md.
+- `→ T-NNN`: it is now that task.
+- `→ backlog` or `→ not picked`: the customer decided on the idea.
+- `→ proposed`: only in an unattended step, once the task or backlog row is queued in `docs/pending-approvals.md`.
+- `→ won't fix: <why>`: the customer agreed.
+
+Commit each fix with its ticked item. When no item is unticked, review the fixes' diff as After the last slice says, unless all of them were Trivial. If the task's Lasting Changes were already applied, correct any the fixes made wrong, then mark the task again as step 6 of Finish the task says. Otherwise carry on from where the task was.

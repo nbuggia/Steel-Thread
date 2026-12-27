@@ -71,7 +71,7 @@ A Trivial change skips every step below. For a bug, first write the reproducing 
 
 ## Step 1 — Spec
 
-**Produces:** `docs/work/T-NNN-<name>/spec.md`, the behavior delta. **Skip when:** the task is Trivial, or the change does not alter anything the product's users would notice: a refactor, an internal fix, a performance change with no visible effect. Use the st-spec skill, or the st-spec-all skill to spec every unfinished task in one run.
+**Produces:** `docs/work/T-NNN-<name>/spec.md`, the behavior delta. **Skip when:** the task is Trivial, or the change does not alter anything the product's users would notice: a refactor, an internal fix, a performance change with no visible effect. Use the st-spec skill, or the st-spec-all skill to spec every unfinished task in one run. Ideas that come before the customer is ready to spec go in the work entry's `notes.md`, which the spec starts from.
 
 ## Step 2 — Prototype (optional)
 
@@ -98,7 +98,7 @@ A prototype answers a question. Its `README.md` starts with Question and Answer 
 
 ## Step 6 — Finish
 
-**Produces:** the design's Lasting Changes, applied to the lasting documents, with the customer's one approval for their files, and the task marked done, or awaiting test when checks are left for the customer's test pass. **Skip when:** the task is Trivial, or has no work entry. Follow Finish the task in the st-verify skill as soon as the diff review is clean. A task with a work entry is not done until its Lasting Changes are applied and its test-pass checks have passed.
+**Produces:** the design's Lasting Changes, applied to the lasting documents, with the customer's one approval for their files, and the task marked done, or awaiting test when checks are left for the customer's test pass. **Skip when:** the task is Trivial, or has no work entry. Follow Finish the task in the st-verify skill as soon as the diff review is clean. A task with a work entry is not done until its Lasting Changes are applied, its test-pass checks have passed, and its `bugs.md`, if it has one, has no unticked item.
 
 ## Commits
 
@@ -138,7 +138,7 @@ Choose the kind of test by what it has to prove:
 
 ## Bugs
 
-A bug follows the same flow with a shorter spec:
+A bug the customer finds testing a task that isn't done yet goes in that task's `bugs.md` and is fixed inside the task, as Bugs from the Customer in the st-verify skill says. Every bug follows the same flow with a shorter spec:
 
 1. **Diagnose.** Reproduce the bug, find the root cause, and say how confident you are and why. If you can't reach confidence, add logging or a probe to learn more before proposing a fix.
 2. **Size it,** following Rigor Levels. A one-line fix with a failing test that reproduces it is usually Trivial; most other bugs are Simple. At Complex rigor, or when a failing test doesn't prove the cause, get the diagnosis reviewed with the st-crit skill before designing a fix.

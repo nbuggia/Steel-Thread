@@ -57,7 +57,7 @@ Adding tasks and milestones needs the customer's approval; ask in one line as th
 - **Block a task:** set it to `blocked`, with what would unblock it in Notes. **Unblock:** set it back to `open` or `in progress`, and say which decision or event cleared it.
 - **Wait for a test pass:** set it to `awaiting test` with today's date, when the st-verify skill leaves checks for the customer's test pass.
 - **Finish a task:** set it to `done` with today's date, and replace Notes with what the task produced.
-  - A task that has a work entry (`docs/work/T-NNN-*/`) is finished only once its design's Lasting Changes are applied and its test-pass checks have passed. If they haven't, use the st-verify skill first, which comes back here.
+  - A task that has a work entry (`docs/work/T-NNN-*/`) is finished only once its design's Lasting Changes are applied, its test-pass checks have passed, and its `bugs.md`, if it has one, has no unticked item. If not, use the st-verify skill first, which comes back here.
   - A Trivial change (see Rigor Levels in development.md) needs no task; its commit is the record, so don't propose one. If it already has a task, that task is finished when its work is, as is any other task with no work entry.
 - **Drop a task:** set it to `dropped` with today's date, and say why in Notes.
 - **Reprioritize:** change the priority or move the row within its milestone. The customer can also reorder by editing the file; treat what they wrote as current.
