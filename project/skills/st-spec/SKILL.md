@@ -14,6 +14,8 @@ This skill also owns `docs/BACKLOG.md` and release planning. Its format is in `.
 
 Every spec belongs to one task. Find it in TASKS.md, or propose one with the st-tasks skill. The spec goes in `docs/work/T-NNN-<name>/spec.md`. If that file exists, revise it in place.
 
+If the work entry has a `notes.md`, read it first: it is the customer's thinking from before the spec. Don't ask again about what they settled there; where two notes disagree, the later one holds. Account for every idea of theirs in it: a rule in the spec, a line under Deferred or Not Doing, or a question for them. Your own proposals in it are still only proposals.
+
 Read CONTEXT.md and the Active decisions that touch the feature. Then rebuild how the product behaves today in the area the task changes, from the sources "Planning Docs Are Scaffolding" in `.steel-thread/framework/docs-layout.md` lists. Write the summary into the spec's Current Behavior section, citing where each point came from. It is for this task's review; it is never kept anywhere else. A new feature has no current behavior: say so in one line.
 
 - **A small change** leaves the core value, users, and scope as they are, such as a bug fix's rule or a changed limit. Go straight to step 3. In step 4, recommend st-crit only if a use case changed.

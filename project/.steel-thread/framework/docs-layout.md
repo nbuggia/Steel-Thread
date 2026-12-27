@@ -17,10 +17,12 @@ docs/
     next-pass.md                ← checks waiting for the customer's next test pass
   work/                         ← scaffolding, never searched: one folder per task
     T-014-first-save-filename/
+      notes.md                  ← raw ideas from before the spec, if there were any
       spec.md                   ← the behavior delta
       prototype/
       design.md
       slices.md
+      bugs.md                   ← what the customer found testing it, if anything
     T-015-export-spaces/        ← a folder even when it holds one document
       design.md
     T-009-file-conflicts/       ← a done task; history only
@@ -60,7 +62,7 @@ Rules:
 
 **Planning docs are inputs to one task. When the task is done, everything the next change needs is in the code, the tests, and the lasting documents.** From then on, nothing relies on or links to that task's planning docs; they are kept only as history.
 
-The planning docs are a task's spec, prototype, tech design, and slicing plan, with their review findings. While the task is open they can be rewritten freely: there is no history to keep, because none of them is a record. The design's Lasting Changes list everything that lasts; finishing the task applies them, and leaves the folder in `docs/work/` as history.
+The planning docs are a task's notes, spec, prototype, tech design, slicing plan, and bug list, with their review findings. While the task is open they can be rewritten freely, except the customer's own words in the notes and bug list: there is no history to keep, because none of them is a record. The design's Lasting Changes list everything that lasts; finishing the task applies them, and leaves the folder in `docs/work/` as history.
 
 Behavior is intended or accidental:
 
@@ -71,9 +73,31 @@ So a test's name is a behavior statement in users' terms, and a change that brea
 
 **Current behavior** is rebuilt from the promises, never from a planning doc. To learn how an area behaves today, read its feature section in `docs/PRD.md`, its tests by name, its manual tests, CONTRACTS.md, and the comments in the code it runs through.
 
+## Notes and Bug Lists
+
+Two optional files in a work entry hold what the customer said, before the spec and after the build. Either of you can create or add to them. Keep the customer's words as they wrote or said them: add to them, but never reword or delete them. Screenshots go in the same folder.
+
+**`notes.md` holds the raw thinking about a task that has no Approved spec yet.** When the customer shares ideas for such a task and isn't ready to spec it, write them there instead of leaving them in the conversation. It has no template. Date what you add, and keep what the customer decided apart from what you propose, so a proposal is never read later as a decision. It is separate from the task's Notes in TASKS.md, which stay one short phrase.
+
+- **It is input to the spec, never a substitute for one.** No design or code starts from it.
+- **Once the spec is Approved, the spec wins** wherever the two differ, and the notes are history. A later change of mind goes in the spec.
+
+**`bugs.md` holds what the customer finds using a task's build, until the task is done.** One checkbox per item, with its outcome added after an arrow:
+
+```markdown
+# T-014 Bugs
+
+- [x] The dialog opens behind the main window. ![](dialog.png) → fixed
+- [x] It should remember the last folder I picked. → T-021
+- [ ] Pressing Escape clears the name I typed.
+```
+
+- **An unticked item is unfinished work.** A task is never `done` or `awaiting test` while it has one. Bugs from the Customer in the st-verify skill says how to settle each.
+- **It is only for a task that isn't done and has a work entry.** Any other bug goes in TASKS.md as its own task, unless it is Trivial. Never keep a bug list for the whole project: it would be a second task list.
+
 ## Document States
 
-Every planning document records its state on a `status:` line in its frontmatter. Prototypes have no status: an empty or filled Answer section shows whether the question was answered.
+A spec, tech design, or slicing plan records its state on a `status:` line in its frontmatter. `notes.md` and `bugs.md` have no status. Prototypes have none either: an empty or filled Answer section shows whether the question was answered.
 
 | Document | States |
 | --- | --- |

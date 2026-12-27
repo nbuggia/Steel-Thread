@@ -44,7 +44,7 @@ When the customer asks what's next or where things stand, or wants to resume wit
 The customer can close the terminal at any moment, so keep the project's state in the files that own it, as you work: the task list, DECISIONS.md, the work entry, and git. There is no separate session note.
 
 - **Before a stop or a long step,** make sure the task in progress names its very next step in Notes, and commit finished work and Steel Thread's files (Commits in development.md).
-- **Write anything a returning session needs into the document it belongs to:** the spec, the design, or a task's Notes. If it fits none of them, it probably doesn't need keeping.
+- **Write anything a returning session needs into the document it belongs to:** the spec, the design, or a task's Notes. Ideas for a task with no spec yet go in its work entry's `notes.md`, and bugs the customer finds testing a task go in its `bugs.md` (Notes and Bug Lists in docs-layout.md). If it fits none of them, it probably doesn't need keeping.
 
 ## Keeping the Customer's Files
 

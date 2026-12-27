@@ -119,6 +119,8 @@ The prompt names the step and the task. Nobody is watching this session, and nob
 
 ### Each step
 
+**Before a `build`, `review`, or `finish` step,** check the work entry for a `bugs.md`. If it has unticked items, this step is to sort and fix those instead, as Bugs from the Customer in the st-verify skill says. When none is left, set Notes to `Bugs fixed; review next`, and end; the review is the next session's. An item only the customer can settle blocks the task, like any other question.
+
 - **assess:** size the task by Rigor Levels in development.md. Trivial: make the change as Trivial Changes says, commit it, and mark the task done with the st-tasks skill. No change users would notice: write `No spec: <why>` in Notes and end. Otherwise write the spec, as `spec` below.
 - **spec:** st-spec, with its review. When it is Approved, set Notes to `Spec approved; design next`, or `Spec approved; prototype next` if one is pending. Split tasks, new CONTEXT.md terms, and DECISIONS.md entries the spec proposes are queued (below); spec the part that keeps this task's ID.
 - **prototype:** build it as development.md's step 2 says, write its Answer, and finish the spec from it.

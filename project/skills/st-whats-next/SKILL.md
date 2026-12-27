@@ -94,7 +94,7 @@ This is the moment the customer would otherwise spend reconstructing where they 
 
 ### Rebuild where they left off
 
-1. Start from the current task in TASKS.md and its Notes, its slicing plan if it has one, and the recent git log.
+1. Start from the current task in TASKS.md and its Notes, its slicing plan, `bugs.md`, or `notes.md` if it has one, and the recent git log. Unticked items in `bugs.md` are the next step: use Bugs from the Customer in the st-verify skill.
 2. Read the Active decisions that touch that task.
 3. Open the actual files the in-flight work lives in, and check for uncommitted changes. Files may have changed outside the session.
 4. If the Notes and the files disagree, trust the files, say so, and correct the Notes: "T-002's Notes say calculate_window() has no logic, but it's half written — the frost offset is done, the crop lookup isn't."
@@ -138,7 +138,7 @@ An st-auto-build run queued proposals for the customer in `docs/pending-approval
 
 ## Run the test pass
 
-Checks have piled up in `docs/manual-tests/next-pass.md`, or nothing else in the milestone can move until they run. Say how many tasks and checks are waiting and roughly how long they'll take, and offer to walk the customer through them: "Three tasks are waiting on your test pass — 7 checks, about 15 minutes. Want to run them now?" If they'd rather keep going, recommend the next open task instead. When they report back, use Record a Test Pass in the st-verify skill.
+Checks have piled up in `docs/manual-tests/next-pass.md`, or nothing else in the milestone can move until they run. First look in each waiting task's work entry for a `bugs.md` with unticked items: the customer has already found something, so settle those first, with Bugs from the Customer in the st-verify skill. Then say how many tasks and checks are waiting and roughly how long they'll take, and offer to walk the customer through them: "Three tasks are waiting on your test pass — 7 checks, about 15 minutes. Want to run them now?" If they'd rather keep going, recommend the next open task instead. Tell them that anything else they notice goes in the task's `bugs.md`, typed in themselves or told to you. When they report back, use Record a Test Pass in the st-verify skill.
 
 ## Close the milestone
 
