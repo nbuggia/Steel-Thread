@@ -107,6 +107,20 @@ def one_line(value):
     return " ".join(str(value or "").split())
 
 
+def next_step_or_all(notes, stage):
+    """The part of a task's notes the scripts and a new session need.
+
+    The rest is written for the customer (Writing Notes for the Customer in
+    SKILL.md), so its words mustn't be read as a step. A blocked task's say what
+    the customer has to decide, so they are kept whole.
+    """
+    if stage != "blocked":
+        for line in reversed(str(notes or "").splitlines()):
+            if line.strip().lower().startswith("agent:"):
+                return one_line(line.strip()[len("agent:"):])
+    return one_line(notes)
+
+
 def stage_of(task, statuses):
     """The stage a printed task is at: closed, then its status's ID, then its name."""
     by_name = {name.strip().lower(): stage for name, stage in statuses.items()}
@@ -161,8 +175,9 @@ def from_command(root, tasks):
             if t["id"] in seen:
                 raise TaskListError("The task list command printed %s twice." % t["id"])
             seen.add(t["id"])
+            stage = stage_of(t, tasks.get("statuses", {}))
             rows.append({"id": t["id"], "title": one_line(t["title"]), "priority": "",
-                         "status": stage_of(t, tasks.get("statuses", {})), "notes": one_line(t.get("notes"))})
+                         "status": stage, "notes": next_step_or_all(t.get("notes"), stage)})
         # Nothing marks a milestone finished here; it has work left or it doesn't.
         milestones.append({"name": one_line(m.get("name")) or "(no milestone)",
                            "finished": not any(unfinished(t) for t in rows),

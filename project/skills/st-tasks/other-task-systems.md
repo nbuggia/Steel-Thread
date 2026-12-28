@@ -37,7 +37,7 @@ The command prints one JSON object on standard output, and exits 0:
       "name": "0.2 release",
       "tasks": [
         { "id": "T-012", "title": "Export filenames keep spaces", "status": "Doing", "statusId": "s2",
-          "closed": false, "notes": "Slice 1 of 2 done; slice 2 next" }
+          "closed": false, "notes": "Exported filenames lose their spaces.\nAgent: Slice 1 of 2 done; slice 2 next" }
       ]
     }
   ]
@@ -50,7 +50,7 @@ The command prints one JSON object on standard output, and exits 0:
 - `title` is required.
 - `status` is the system's own name for it, and `statusId` its ID, if it has one. Mapping by ID survives a rename. A task with no status is `open`.
 - `closed` is `true` for a finished task, whatever its status. Leave it out if the system has no such thing.
-- `notes` is the text Steel Thread keeps on the task, Notes in SKILL.md. Print the field you write Notes to.
+- `notes` is the text Steel Thread keeps on the task, Notes in SKILL.md. Print the field you write Notes to, with its line breaks: the scripts read the next step from the line that starts `Agent:`, or from all of it when there is none. For a blocked task they show all of it.
 - Other keys are ignored.
 
 If the system's own command prints something else, write a small script in the project that converts it, and name that in `list`.
@@ -61,7 +61,7 @@ If the system's own command prints something else, write a small script in the p
 - **Steel Thread's rules on the work still hold:** what each status means, what goes in Notes, what needs the customer's approval, and when a task is finished. Where a skill says to set a status, set the one `statuses` maps to it.
 - **Finish a task** by setting its done status, if there is one, and closing it, if the system closes tasks. **Drop a task** by closing it, and say why where the system lets you.
 - **The current milestone** is the first with an unfinished task. A milestone is finished when every task in it is; there is nothing to mark.
-- **Notes hold the next step,** as SKILL.md says. Keep them in one field, replacing the last ones, since the scripts read phrases such as `review next` from it. If that field also holds the customer's own text, use another, or ask.
+- **Write Notes for the customer,** as SKILL.md says, with the next step last, on the `Agent:` line. Keep them in one field. When the step changes, replace that line, and the rest where it is no longer true. If that field also holds the customer's own text, use another, or ask.
 - **Asking the customer:** when a skill says to block a task with a question, also ask it on the task, if the system has comments. Before resuming a blocked task, read the replies.
 - **Leave the customer's own** labels, comments, and order alone.
 - **Never fall back to TASKS.md.** If the system can't be reached, tell the customer.
