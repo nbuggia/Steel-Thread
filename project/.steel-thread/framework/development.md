@@ -10,7 +10,7 @@ The flow is:
 intake (new or fuzzy ideas) → prototype (optional) → spec → tech design → slicing plan (complex designs only) → tests → code → close
 ```
 
-Each step produces one document, and the next step reads it. Move through the steps on your own: a document's review is its gate, not the customer. The two exceptions come first, while the idea is still being shaped: the customer closes the intake, and any prototype of how something looks, feels, or behaves. The spec starts once both are Closed. When a step finishes, tell the customer in one line what it produced and keep going. Stop for the customer only as Who Decides below says.
+Each step produces one document, and the next step reads it. Move through the steps on your own: a document's review is its gate, not the customer. The two exceptions come first, while the idea is still being shaped: the customer closes the intake, and any prototype of how something looks, feels, or behaves. The spec starts once both are Closed, and until then the task stays `open` in the task list, not `in progress` (Start a task in the st-tasks skill). When a step finishes, tell the customer in one line what it produced and keep going. Stop for the customer only as Who Decides below says.
 
 Before you create a work entry, write a planning document, or close a task, read `.steel-thread/framework/docs-layout.md`: where each document goes, the states a planning document moves through, and which lasting document holds what.
 

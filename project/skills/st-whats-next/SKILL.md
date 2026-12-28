@@ -162,4 +162,4 @@ Every milestone is done. Go through each Done Means criterion in the objective, 
 
 ## After the recommendation
 
-If the customer picks something else, that's their call — help them start it, and set that task to `in progress` with the st-tasks skill.
+If the customer picks something else, that's their call — help them start it, and set that task to `in progress` with the st-tasks skill, unless its intake or a prototype is still Open.
