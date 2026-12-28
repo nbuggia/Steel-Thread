@@ -62,7 +62,7 @@ If the system's own command prints something else, write a small script in the p
 - **Finish a task** by setting its done status, if there is one, and closing it, if the system closes tasks. **Drop a task** by closing it, and say why where the system lets you.
 - **The current milestone** is the first with an unfinished task. A milestone is finished when every task in it is; there is nothing to mark.
 - **Write Notes for the customer,** as SKILL.md says, with the next step last, on the `Agent:` line. Keep them in one field. When the step changes, replace that line, and the rest where it is no longer true. If that field also holds the customer's own text, use another, or ask.
-- **Asking the customer:** when a skill says to block a task with a question, also ask it on the task, if the system has comments. Before resuming a blocked task, read the replies.
+- **Asking the customer:** when a skill says to block a task with a question, or leaves a prototype for the customer to close, also ask it on the task, if the system has comments. Before resuming a blocked task, read the replies.
 - **Leave the customer's own** labels, comments, and order alone.
 - **Never fall back to TASKS.md.** If the system can't be reached, tell the customer.
 - **Commits:** where a skill says to commit TASKS.md, commit the system's file if it is in this repository. Otherwise there is nothing to commit for it.

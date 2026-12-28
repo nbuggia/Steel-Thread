@@ -39,8 +39,8 @@ Status is exactly one of these values:
 
 | Status | Meaning | Notes hold |
 | --- | --- | --- |
-| `open` | Not started | Nothing, or what it needs first. The st-spec-all skill writes `Spec approved; design next`, or for a task that needs none `No spec: Trivial, <criterion>` or `No spec: <why>`, and reads the `No spec` prefix on its next run. |
-| `in progress` | Being worked on | What is in progress, such as the slice. The st-auto-build skill writes the next step, such as `Code done; review next`, and reads `review next` and `finish next`. |
+| `open` | Not started, or still being planned: its intake or a prototype is Open | Nothing, or what it needs first, such as the intake or prototype to close. The st-spec-all skill writes `Spec approved; design next`, or for a task that needs none `No spec: Trivial, <criterion>` or `No spec: <why>`, and reads the `No spec` prefix on its next run. |
+| `in progress` | Being worked on, with any intake and prototype it has Closed | What is in progress, such as the slice. The st-auto-build skill writes the next step, such as `Code done; review next`, and reads `review next` and `finish next`. |
 | `blocked` | Can't move until the customer decides or supplies something | What would unblock it |
 | `awaiting test YYYY-MM-DD` | Code done, reviewed, and its Lasting Changes applied; only checks left for the customer's test pass remain. The date is when it started waiting. | How many checks, in `docs/manual-tests/next-pass.md` |
 | `done YYYY-MM-DD` | Finished | The task's last code commit, if the project uses version control, and any D- and FM- IDs it added. Never a path into `docs/work/`. |
@@ -71,7 +71,9 @@ Adding tasks and milestones needs the customer's approval; ask in one line as th
 
 - **Add a task:** add its row to the milestone it serves, in priority order: after the open tasks of the same or higher priority, before lower ones, with status `open`. A task belongs to exactly one milestone. Before adding, check that no unfinished task already covers it.
 - **Start a task:** set it to `in progress`, with what is in progress in Notes. Keep the very next step there as the work moves, since it is what a returning session resumes from.
-- **Block a task:** set it to `blocked`, with what would unblock it in Notes. **Unblock:** set it back to `open` or `in progress`, and say which decision or event cleared it.
+  - **Not while its intake or a prototype is Open.** Shaping those is planning, so the task stays `open` until every one it has is Closed. If one is opened or reopened before the tech design starts, set the task back to `open`.
+  - **A task that needs neither,** such as a simple bug fix, starts right away. The Intake and Prototype steps of `.steel-thread/framework/development.md` say which tasks need one; never add one only to pass this check.
+- **Block a task:** set it to `blocked`, with what would unblock it in Notes. **Unblock:** set it back to `open` or `in progress`, and say which decision or event cleared it. An intake or a prototype waiting for the customer to close it is not a block: the task stays `open`, with what to close in Notes.
 - **Wait for a test pass:** set it to `awaiting test` with today's date, when the st-verify skill leaves checks for the customer's test pass.
 - **Finish a task:** set it to `done` with today's date, and replace Notes with what the task produced.
   - A task that has a work entry (`docs/work/T-NNN-*/`) is finished only once its design's Lasting Changes are applied, its test-pass checks have passed, and its `bugs.md`, if it has one, has no unticked item. If not, use the st-verify skill first, which comes back here.

@@ -95,7 +95,7 @@ Skip a task, too, while it waits for the customer to close something. It has no 
 - **its intake is Open:** its `intake.md` isn't `status: Closed`, or it has a `notes.md` with no `intake.md` and no spec; or
 - **its prototype is waiting:** the README has an Answer and says `status: Open`.
 
-Its status stays as it is. Closing the file is all the customer has to do; the next run picks the task up. The plan and the report list these tasks.
+It stays `open`, neither `in progress` nor `blocked`. Closing the file is all the customer has to do; the next run picks the task up. The plan and the report list these tasks.
 
 **The step,** from the task's Notes and its work entry, `docs/work/T-NNN-*/`. The first row that matches:
 
@@ -130,7 +130,7 @@ The prompt names the step and the task. Nobody is watching this session, and nob
 
 - **assess:** size the task by Rigor Levels in development.md. Trivial: make the change as Trivial Changes says, commit it, and mark the task done with the st-tasks skill. No change users would notice: write `No spec: <why>` in Notes and end. A new feature or a fuzzy idea with no intake, by development.md's Intake step: draft the intake as Without the customer in the st-intake skill says, set Notes to `Intake open; waiting for the customer to close it`, and end. Never close it. Otherwise write the spec, as `spec` below.
 - **spec:** st-spec, with its review. When it is Approved, set Notes to `Spec approved; design next`. If it needs a prototype, leave the spec Draft, write the prototype's README with its Question, set Notes to `Spec drafted; prototype next`, and end. Split tasks, new CONTEXT.md terms, and DECISIONS.md entries the spec proposes are queued (below); spec the part that keeps this task's ID.
-- **prototype:** build it as development.md's Prototype step says, and write its Answer. If it is a technical one, close it, and set Notes to `Prototype closed; spec next`. If it is the customer's to close, leave it Open, and set Notes to `Prototype ready for the customer to try; spec next once they close it`, with the file to open. Then end.
+- **prototype:** build it as development.md's Prototype step says, and write its Answer. If it is a technical one, close it, and set Notes to `Prototype closed; spec next`. If it is the customer's to close, leave it Open, and set Notes to `Prototype ready for the customer to try; spec next once they close it`, with the file to open. Leave the task `open`: a prototype waiting for the customer is not a block. Then end.
 - **design:** st-design, with its review passes. At Complex rigor, its frontmatter's `slices:` field gives the number of slices §12 lays out.
 - **slice:** st-slice, with its review.
 - **build:** st-verify's Each slice, for one slice, or for the whole design if it has no slicing plan. After the last one, set Notes to `Code done; review next`.
