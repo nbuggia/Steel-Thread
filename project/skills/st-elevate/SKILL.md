@@ -8,7 +8,7 @@ Gets the customer and you to a shared understanding before anyone acts. It does 
 - **Clarify** — when the direction is vague, find out what the customer wants
 - **Challenge** — once there is a plan, test whether it will get them there
 
-A session can start in either one and move between them: clarifying turns up a plan to challenge, and challenging a plan turns up intent that was never pinned down. Used by the st-whats-next skill during setup, by the st-intake skill to find what an idea stands on, by any skill that needs intent clarified or a plan pressure-tested, and by the customer before a big call.
+A session can start in either one and move between them: clarifying turns up a plan to challenge, and challenging a plan turns up intent that was never pinned down. Used by the st-whats-next skill during setup, by any skill that needs intent clarified or a plan pressure-tested, and by the customer before a big call.
 
 The goal is not to ask every question. It is to learn enough about what the customer values that you can answer the rest yourself — and to help the customer discover those values, which they usually can't name up front.
 
