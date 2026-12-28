@@ -1,6 +1,6 @@
 ---
 name: st-auto-build
-description: Work through the current milestone's tasks unattended, running each task's next development step (spec, prototype, tech design, slicing plan, code, review, finish) in a fresh agent session with the existing skills, one feature at a time, and running the project's deploy command when a feature is finished. Parks a task that needs the customer and moves on to the next. Use when the customer wants to run auto-build, work the task list unattended, or set auto-build up; and in a session auto-build started to run one step.
+description: Work through the current milestone's tasks unattended, running each task's next development step (spec, prototype, tech design, slicing plan, code, review, finish) in a fresh agent session with the existing skills, one feature at a time, and running the project's deploy command when a feature is finished. Parks a task that needs the customer, skips one whose intake or prototype they haven't closed, and moves on to the next. Use when the customer wants to run auto-build, work the task list unattended, or set auto-build up; and in a session auto-build started to run one step.
 ---
 
 Auto-build runs `.steel-thread/framework/development.md` for every workable task in the current milestone, without the customer. A Python script drives it: it picks the next step from the files, starts a new agent session for that step, checks what the session left behind, pushes, and moves on. Each session runs one step and ends, so no session carries another step's context.
@@ -19,7 +19,7 @@ Check, and fix what you can:
 2. **The config exists:** `.steel-thread/config.json` (Config, below). If it doesn't, write it now, as st-dev-setup's Configure Auto-build step says.
 3. **The working tree is clean.** Uncommitted changes belong to work in flight; ask the customer what to do with them. Auto-build refuses to start without a clean tree.
 
-Then show the plan: run the script with `--plan`, and tell the customer in two or three lines which tasks it will work, in order, what step each is at, and which are blocked.
+Then show the plan: run the script with `--plan`, and tell the customer in two or three lines which tasks it will work, in order, what step each is at, which are blocked, and which wait for them to close an intake or prototype. If many are waiting, offer to go through those first, with the st-intake skill: a run can't work them.
 
 Start the run from the customer's terminal, not from inside this session: it runs for hours, and the agent's own command timeout would cut it short. The script is in this skill's folder, in whichever agent folder this project uses:
 
@@ -90,6 +90,13 @@ The script and a by-hand run choose the same way, from files alone.
 
 **The task.** In the current milestone of the task list (in TASKS.md, the first heading without ✓; in another system, the first with an unfinished task), the first `in progress` task, or else the first `open` one. Skip `blocked`, `awaiting test`, `done`, and `dropped`. Finish a task, to `done` or `awaiting test`, before starting the next; a task that becomes `blocked` is left for the customer, and the next task starts. The task's status is the only test of blocked: a customer who unblocks a task there has unblocked it.
 
+Skip a task, too, while it waits for the customer to close something. It has no design yet, and either:
+
+- **its intake is Open:** its `intake.md` isn't `status: Closed`, or it has a `notes.md` with no `intake.md` and no spec; or
+- **its prototype is waiting:** the README has an Answer and says `status: Open`.
+
+Its status stays as it is. Closing the file is all the customer has to do; the next run picks the task up. The plan and the report list these tasks.
+
 **The step,** from the task's Notes and its work entry, `docs/work/T-NNN-*/`. The first row that matches:
 
 | State | Step | What the session does |
@@ -100,12 +107,12 @@ The script and a by-hand run choose the same way, from files alone.
 | Design Approved, Notes say `review next`, or every slice Done | `review` | st-verify's After the last slice |
 | Design Approved | `build` | The whole design, or the next slice, with st-verify's Each slice |
 | A design that isn't Approved | `design` | st-design |
-| A prototype with no Answer | `prototype` | Development.md's step 2, then the spec |
+| An Open prototype with no Answer | `prototype` | Development.md's Prototype step |
 | Spec Approved | `design` | st-design |
 | A spec that isn't Approved | `spec` | st-spec |
 | Notes start `No spec: Trivial` | `trivial` | Trivial Changes in development.md |
 | Notes start `No spec` | `design` | st-design |
-| Anything else | `assess` | Size the task, then spec it or make it |
+| Anything else | `assess` | Size the task, then draft its intake, spec it, or make it |
 
 ## Running One Step
 
@@ -121,14 +128,14 @@ The prompt names the step and the task. Nobody is watching this session, and nob
 
 **Before a `build`, `review`, or `finish` step,** check the work entry for a `bugs.md`. If it has unticked items, this step is to sort and fix those instead, as Bugs from the Customer in the st-verify skill says. When none is left, set Notes to `Bugs fixed; review next`, and end; the review is the next session's. An item only the customer can settle blocks the task, like any other question.
 
-- **assess:** size the task by Rigor Levels in development.md. Trivial: make the change as Trivial Changes says, commit it, and mark the task done with the st-tasks skill. No change users would notice: write `No spec: <why>` in Notes and end. Otherwise write the spec, as `spec` below.
-- **spec:** st-spec, with its review. When it is Approved, set Notes to `Spec approved; design next`, or `Spec approved; prototype next` if one is pending. Split tasks, new CONTEXT.md terms, and DECISIONS.md entries the spec proposes are queued (below); spec the part that keeps this task's ID.
-- **prototype:** build it as development.md's step 2 says, write its Answer, and finish the spec from it.
+- **assess:** size the task by Rigor Levels in development.md. Trivial: make the change as Trivial Changes says, commit it, and mark the task done with the st-tasks skill. No change users would notice: write `No spec: <why>` in Notes and end. A new feature or a fuzzy idea with no intake, by development.md's Intake step: draft the intake as Without the customer in the st-intake skill says, set Notes to `Intake open; waiting for the customer to close it`, and end. Never close it. Otherwise write the spec, as `spec` below.
+- **spec:** st-spec, with its review. When it is Approved, set Notes to `Spec approved; design next`. If it needs a prototype, leave the spec Draft, write the prototype's README with its Question, set Notes to `Spec drafted; prototype next`, and end. Split tasks, new CONTEXT.md terms, and DECISIONS.md entries the spec proposes are queued (below); spec the part that keeps this task's ID.
+- **prototype:** build it as development.md's Prototype step says, and write its Answer. If it is a technical one, close it, and set Notes to `Prototype closed; spec next`. If it is the customer's to close, leave it Open, and set Notes to `Prototype ready for the customer to try; spec next once they close it`, with the file to open. Then end.
 - **design:** st-design, with its review passes. At Complex rigor, its frontmatter's `slices:` field gives the number of slices §12 lays out.
 - **slice:** st-slice, with its review.
 - **build:** st-verify's Each slice, for one slice, or for the whole design if it has no slicing plan. After the last one, set Notes to `Code done; review next`.
 - **review:** st-verify's After the last slice: validate against the spec and design, then review the diff until READY. Set Notes to `Review READY; finish next`.
-- **finish:** st-verify's Finish the task. Its one approval is queued (below), not asked; mark the task as step 6 says.
+- **finish:** st-verify's Finish the task. Its one approval is queued (below), not asked; mark the task as that section says.
 - **trivial:** Trivial Changes in development.md, then mark the task done with the st-tasks skill.
 
 ### When a skill says to ask the customer

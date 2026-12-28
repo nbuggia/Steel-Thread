@@ -7,10 +7,10 @@ This process is written for any stack. The st-dev-setup skill tailors this proje
 The flow is:
 
 ```
-spec → prototype (optional) → tech design → slicing plan (complex designs only) → tests → code → close
+intake (new or fuzzy ideas) → prototype (optional) → spec → tech design → slicing plan (complex designs only) → tests → code → close
 ```
 
-Each step produces one document, and the next step reads it. Move through the steps on your own: a document's review is its gate, not the customer. When a step finishes, tell the customer in one line what it produced and keep going. Stop for the customer only as Who Decides below says.
+Each step produces one document, and the next step reads it. Move through the steps on your own: a document's review is its gate, not the customer. The two exceptions come first, while the idea is still being shaped: the customer closes the intake, and any prototype of how something looks, feels, or behaves. The spec starts once both are Closed. When a step finishes, tell the customer in one line what it produced and keep going. Stop for the customer only as Who Decides below says.
 
 Before you create a work entry, write a planning document, or close a task, read `.steel-thread/framework/docs-layout.md`: where each document goes, the states a planning document moves through, and which lasting document holds what.
 
@@ -23,8 +23,8 @@ A step is skipped only when the task's rigor level or the rules below say so. Wh
 Most choices along the way are yours. The test: could the customer's answer reasonably differ from your recommendation, for a reason you can't see in the code and the docs? If not, decide.
 
 - **Decide and record:** names, where code lives, mechanisms, test shapes, and anything else you can choose well from the spec, the code, and CONVENTIONS.md. Record why in the document you're writing, or in the commit message. Don't ask, even when a task's Notes or a plan say to, unless the note gives a reason only the customer knows. Never write "ask the customer" into Notes or a plan for a choice like these.
-- **Decide and tell:** an exception to a rule in CONVENTIONS.md, a change to a rule, a new pattern, or a new dependency. Keep one way to do each job, as `.steel-thread/framework/files/conventions.md` says. Tell the customer in one line, with the reason, and keep working. Add it to the design's Lasting Changes as a CONVENTIONS.md row, so it outlasts the session; it is written when the task finishes, and the finish summary lists it (Step 6).
-- **Ask, and stop that work:** a high-judgment decision, or critical input.
+- **Decide and tell:** an exception to a rule in CONVENTIONS.md, a change to a rule, a new pattern, or a new dependency. Keep one way to do each job, as `.steel-thread/framework/files/conventions.md` says. Tell the customer in one line, with the reason, and keep working. Add it to the design's Lasting Changes as a CONVENTIONS.md row, so it outlasts the session; it is written when the task finishes, and the finish summary lists it (the Finish step).
+- **Ask, and stop that work:** a high-judgment decision, critical input, or closing an intake or a prototype that is the customer's to close.
   - **A high-judgment decision:** behavior users would notice that the spec doesn't settle; anything reverting a commit can't undo, such as stored data, a persisted format, or a change outside the repo; a tradeoff the customer cares about with no clear winner; and anything outward-facing, such as publishing or sending a message. Pushing your own commits is not one: Commits says when to push.
   - **Critical input:** something only the customer has, such as a fact, an access, or an intent the spec leaves open, without which the next step would be a guess.
 
@@ -56,58 +56,82 @@ What each level runs:
 | --- | --- | --- | --- |
 | Task in TASKS.md | None; the commit is the record | Yes | Yes |
 | Work entry | None | Yes | Yes |
-| Spec (step 1) | None | When users would notice the change | When users would notice the change |
-| Prototype (step 2) | None | When step 2 calls for one | When step 2 calls for one |
+| Intake | None | For a new feature or a fuzzy idea | For a new feature or a fuzzy idea |
+| Prototype | None | When the Prototype step calls for one | When the Prototype step calls for one |
+| Spec | None | When users would notice the change | When users would notice the change |
 | Bug diagnosis review | None; the failing test is the proof | Only when a failing test doesn't prove the cause | Always |
-| Tech design (step 3) | None | Simple template, no review pass | Complex template, reviewed until READY, at most three passes |
-| Slicing plan (step 4) | None | None; needing more than two slices is a reason to re-size | When the design needs more than two slices |
-| Tests and code (step 5) | A bug's reproducing test, then the fix | Tests first, at the design's test points, then validate against the spec | Tests first, slice by slice, then validate against the spec |
-| Diff review (step 5) | None | st-crit on the diff until READY, at most three passes | st-crit on the diff until READY, at most three passes |
-| Finish (step 6) | None; the commit message records the cause and the test | Apply the design's Lasting Changes | Apply the design's Lasting Changes |
+| Tech design | None | Simple template, no review pass | Complex template, reviewed until READY, at most three passes |
+| Slicing plan | None | None; needing more than two slices is a reason to re-size | When the design needs more than two slices |
+| Tests and code | A bug's reproducing test, then the fix | Tests first, at the design's test points, then validate against the spec | Tests first, slice by slice, then validate against the spec |
+| Diff review | None | st-crit on the diff until READY, at most three passes | st-crit on the diff until READY, at most three passes |
+| Finish | None; the commit message records the cause and the test | Apply the design's Lasting Changes | Apply the design's Lasting Changes |
 
 ## Trivial Changes
 
 A Trivial change skips every step below. For a bug, first write the reproducing test and confirm it fails. Make the change, run the checks TESTING.md lists for the area it touches, and commit it, following Commits below. It needs no task and no work entry; the commit is the record.
 
-## Step 1 — Spec
+## Step 1 — Intake
 
-**Produces:** `docs/work/T-NNN-<name>/spec.md`, the behavior delta. **Skip when:** the task is Trivial, or the change does not alter anything the product's users would notice: a refactor, an internal fix, a performance change with no visible effect. Use the st-spec skill, or the st-spec-all skill to spec every unfinished task in one run. Ideas that come before the customer is ready to spec go in the work entry's `notes.md`, which the spec starts from.
+**Produces:** `docs/work/T-NNN-<name>/intake.md`, a brief of the idea the customer has agreed to. **Run it when:** the task is a new feature, or an idea that is still fuzzy: who it is for, what it is worth, or what it includes isn't settled. **Skip when:** the task is a bug, a small change, or work users won't notice, or it already has a spec. Use the st-intake skill.
+
+The customer closes it. Until they do, no spec starts.
 
 ## Step 2 — Prototype (optional)
 
 **Produces:** `docs/work/T-NNN-<name>/prototype/`. **Build one when:** the feature creates new UI; the feature is novel and the spec can't yet say how it should behave; a complex system has more than one plausible design approach; or a technical assumption needs proof before design, such as an OS behavior, a library's limits, or a performance ceiling. **Consider one when:** the feature changes existing UI. **Skip when:** there is no UI and every behavior and technical assumption is already settled.
 
-A prototype answers a question. Its `README.md` starts with Question and Answer sections. Write the question before building it and the answer when it is done, then commit it, following Commits below. If the answer settles an approach for the whole product, not just this feature, propose a DECISIONS.md entry.
+A prototype answers a question, usually one the intake or a Draft spec raised. Its `README.md` starts like this:
+
+```markdown
+---
+status: Open
+---
+
+## Question
+
+## Answer
+```
+
+Write the question before building it, and the answer when it is done. Then commit it, following Commits below. Who closes it depends on the question:
+
+- **How something looks, feels, or behaves:** the customer. Write your recommended answer and why, leave it `Open`, and ask them to try it: "Open this file and try both. I'd go with the second, because it keeps the list in view. Close it, or change something?" They close it by saying so or by setting `status: Closed`. Rework it, and its Answer, until they do.
+- **Whether something works technically,** such as an OS behavior, a library's limits, or performance: you. Write the Answer and set it to `Closed`. If the result changes what users would notice, tell the customer.
+
+An Open prototype with an Answer is waiting for the customer; one without an Answer is yours to finish. No spec is Approved while its task has an Open prototype. If the answer changes a Closed intake's Brief, update the Brief with the customer when they close the prototype. If the answer settles an approach for the whole product, not just this feature, propose a DECISIONS.md entry.
 
 - **Keep it when it is done.** Never delete a prototype, or the options you didn't pick: they hold ideas worth coming back to.
 - **Keep it out of the product's code.** Build it self-contained, inside its prototype folder, even when that means copying or stubbing parts of the product. Only when the question can't be answered outside the product's code, build it on its own branch, `prototype/T-NNN-<name>`, which is never merged, and name the branch in the README. Change the product's code on the main branch only when neither works, and ask the customer first.
-- **UI prototypes:** a single self-contained HTML file. When the layout is uncertain, build two or three options side by side and pick the one that best fits the spec, saying why. Ask the customer only when the options trade off something the spec does not settle. Copy the chosen option's visible decisions (sizes, states, wording) into the spec's UI section.
+- **UI prototypes:** a single self-contained HTML file. When the layout is uncertain, build two or three options side by side and recommend the one that best fits the Brief or the spec, saying why. Copy the chosen option's visible decisions (sizes, states, wording) into the spec's UI section.
 - **Technical prototypes (spikes):** the smallest code that proves or disproves the assumption. It never becomes production code; the tech design cites its result.
 
-## Step 3 — Tech Design
+## Step 3 — Spec
+
+**Produces:** `docs/work/T-NNN-<name>/spec.md`, the behavior delta. **Skip when:** the task is Trivial, or the change does not alter anything the product's users would notice: a refactor, an internal fix, a performance change with no visible effect. Use the st-spec skill, or the st-spec-all skill to spec every unfinished task in one run. It starts from the Closed intake's Brief, if the task has an intake, and never while the intake is Open. If writing it turns up a question for a prototype, it stays Draft until that prototype is Closed.
+
+## Step 4 — Tech Design
 
 **Produces:** `docs/work/T-NNN-<name>/design.md`. **Skip when:** the task is Trivial. Use the st-design skill. Any spec claim the design changes goes back into the spec and through its review; a change users would notice is a high-judgment decision.
 
-## Step 4 — Slicing Plan (Complex designs only)
+## Step 5 — Slicing Plan (Complex designs only)
 
 **Produces:** `docs/work/T-NNN-<name>/slices.md`. **Skip when:** the task is Trivial or Simple, or the design fits in one or two slices. Use the st-slice skill.
 
-## Step 5 — Tests and Code
+## Step 6 — Tests and Code
 
 **Produces:** the tests and code, a commit per slice, and a reviewed diff. Write the code your own way, inside the st-verify skill's gates: tests first at the design's test points, a commit per slice, validation against the spec and design, and an st-crit review of the whole diff until it is READY.
 
-## Step 6 — Finish
+## Step 7 — Finish
 
 **Produces:** the design's Lasting Changes, applied to the lasting documents, with the customer's one approval for their files, and the task marked done, or awaiting test when checks are left for the customer's test pass. **Skip when:** the task is Trivial, or has no work entry. Follow Finish the task in the st-verify skill as soon as the diff review is clean. A task with a work entry is not done until its Lasting Changes are applied, its test-pass checks have passed, and its `bugs.md`, if it has one, has no unticked item.
 
 ## Commits
 
-Commit the work yourself, so the record never depends on someone remembering to: one commit each time a planning document settles (a spec, tech design, or slicing plan reaching Approved or Blocked, or a prototype getting its Answer), one for a Trivial change, one per slice (or for the whole design, if it has no slicing plan), one for the fixes from validation and the diff review, and one for the lasting documents and TASKS.md when the task is finished.
+Commit the work yourself, so the record never depends on someone remembering to: one commit each time a planning document settles (an intake closing, or being left Open when a session ends; a spec, tech design, or slicing plan reaching Approved or Blocked; or a prototype getting its Answer or closing), one for a Trivial change, one per slice (or for the whole design, if it has no slicing plan), one for the fixes from validation and the diff review, and one for the lasting documents and TASKS.md when the task is finished.
 
 - Stage only the files the work changed. Leave the customer's unrelated changes out; if a file holds both, ask before committing it.
 - Steel Thread's own files go in the next commit with the work, so they travel with the code: TASKS.md, `.steel-thread/review-log.md`, `.steel-thread/customizations.md`, approved edits to PRD.md, CONTEXT.md, BACKLOG.md, and DECISIONS.md, and edits to CONVENTIONS.md. When the customer stops and only these have changed, commit them on their own: `Update Steel Thread files`.
 - The first line names the change and cites the task ID. The body records the evidence: the tests added and that they pass, any drift from the design and why, and for a bug the cause and the reproducing test.
-- Commit on the current branch, except for a prototype's own branch (step 2). Never amend, rebase, or rewrite history unless the customer asks, and follow CONTEXT.md's never-do rules.
+- Commit on the current branch, except for a prototype's own branch (the Prototype step). Never amend, rebase, or rewrite history unless the customer asks, and follow CONTEXT.md's never-do rules.
 - Push after every commit, so the work is never only on this machine. Push the branch you committed to; if it has no upstream yet, set one on the project's remote. Skip the push when the project has no remote or CONTEXT.md says never to push that branch. If the push is rejected, stop and tell the customer; never force-push, and never pull or merge to get past it without asking.
 - In a project without version control, add the evidence to an Evidence section at the end of the design instead.
 
@@ -138,7 +162,7 @@ Choose the kind of test by what it has to prove:
 
 ## Bugs
 
-A bug the customer finds testing a task that isn't done yet goes in that task's `bugs.md` and is fixed inside the task, as Bugs from the Customer in the st-verify skill says. Every bug follows the same flow with a shorter spec:
+A bug the customer finds testing a task that isn't done yet goes in that task's `bugs.md` and is fixed inside the task, as Bugs from the Customer in the st-verify skill says. Every bug follows the same flow with no intake and a shorter spec:
 
 1. **Diagnose.** Reproduce the bug, find the root cause, and say how confident you are and why. If you can't reach confidence, add logging or a probe to learn more before proposing a fix.
 2. **Size it,** following Rigor Levels. A one-line fix with a failing test that reproduces it is usually Trivial; most other bugs are Simple. At Complex rigor, or when a failing test doesn't prove the cause, get the diagnosis reviewed with the st-crit skill before designing a fix.
@@ -150,6 +174,7 @@ A bug the customer finds testing a task that isn't done yet goes in that task's 
 ## Between Steps
 
 - **When a step finishes,** start the next one and say so in one line: "Spec approved after review. Starting the tech design."
+- **st-intake** comes before a spec: it shapes the idea with the customer until they close it.
 - **st-elevate** is for when a step is blocked: it resolves a high-judgment decision or gathers critical input with the customer in one focused session.
 - **st-crit** comes after work is written: its READY verdict is what lets a spec become Approved, and what lets a task be finished. Every review's findings are settled as `.steel-thread/framework/reviews.md` says.
 - **Steel Thread files stay current throughout.** Choices all future work has to follow go to DECISIONS.md, new terms to CONTEXT.md, future features to BACKLOG.md, and follow-up work to TASKS.md through the st-tasks skill, each with the customer's approval.

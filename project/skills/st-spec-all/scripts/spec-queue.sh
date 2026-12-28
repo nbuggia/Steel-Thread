@@ -1,6 +1,6 @@
 #!/bin/sh
-# List every unfinished task in the project's task list with how far its spec and
-# prototype have got, and the next action for the st-spec-all skill.
+# List every unfinished task in the project's task list with how far its intake,
+# spec, and prototype have got, and the next action for the st-spec-all skill.
 #
 #   sh spec-queue.sh [project-dir]
 #
@@ -11,18 +11,24 @@
 # rows in priority order), after a header row. Finished milestones and tasks that
 # are done or dropped are left out. "-" means empty or not there.
 #
-# Columns: id, action, status, spec, open, prototype, design, folder, task, notes
+# Columns: id, action, status, intake, spec, open, prototype, design, folder, task, notes
 #
+#   intake         "none", "open", or "closed". Anything but status: Closed is open,
+#                  and so is a notes.md, its older form, when there is no spec
 #   spec, design   the status: line of spec.md and design.md, lowercased,
 #                  or "none"
 #   open           how many [NEEDS DECISION markers spec.md still has
-#   prototype      "none", "open" (README.md has no Answer yet), or "answered"
+#   prototype      "none", "open" (README.md has no Answer yet), "waiting" (it has
+#                  one, and the customer hasn't closed it), or "closed". With no
+#                  status: line, an Answer means closed
 #   action         past-spec   has a design, or is awaiting test: not this skill's
 #                  blocked     the task or its spec is blocked on the customer
 #                  done        the spec is Approved
 #                  no-spec     Notes start "No spec": judged not to need one
 #                              ("No spec: Trivial, ..." for a Trivial change)
-#                  prototype   a prototype is waiting for its answer
+#                  intake      the customer has to close its intake
+#                  try-prototype  the customer has to try its prototype and close it
+#                  prototype   a prototype has to be built or answered
 #                  continue    a Draft spec to finish
 #                  assess      nothing yet: decide whether it needs a spec
 #
@@ -119,7 +125,7 @@ rows() {
 
 dash() { if [ -n "$1" ]; then printf '%s' "$1"; else printf -- '-'; fi; }
 
-printf 'id\taction\tstatus\tspec\topen\tprototype\tdesign\tfolder\ttask\tnotes\n'
+printf 'id\taction\tstatus\tintake\tspec\topen\tprototype\tdesign\tfolder\ttask\tnotes\n'
 
 rows | while IFS="$US" read -r id title priority status notes; do
   case $(lower "$status") in
@@ -131,15 +137,26 @@ rows | while IFS="$US" read -r id title priority status notes; do
     if [ -d "$d" ]; then folder=$d; break; fi
   done
 
-  spec=none design=none prototype=none open=0
+  intake=none spec=none design=none prototype=none open=0
   if [ -n "$folder" ]; then
     spec=$(doc_status "$folder/spec.md")
     design=$(doc_status "$folder/design.md")
     if [ -f "$folder/spec.md" ]; then
       open=$(grep -c '\[NEEDS DECISION' "$folder/spec.md" || true)
     fi
+    intake=$(doc_status "$folder/intake.md")
+    case $intake in
+      closed) ;;
+      none) if [ "$spec" = none ] && [ -f "$folder/notes.md" ]; then intake=open; fi ;;
+      *) intake=open ;;
+    esac
     if [ -f "$folder/prototype/README.md" ]; then
-      if answered "$folder/prototype/README.md"; then prototype=answered; else prototype=open; fi
+      prototype=$(doc_status "$folder/prototype/README.md")
+      if [ "$prototype" != closed ]; then
+        if ! answered "$folder/prototype/README.md"; then prototype=open
+        elif [ "$prototype" = unknown ]; then prototype=closed
+        else prototype=waiting; fi
+      fi
     elif [ -d "$folder/prototype" ]; then
       prototype=open
     fi
@@ -153,6 +170,8 @@ rows | while IFS="$US" read -r id title priority status notes; do
     blocked*) action=blocked ;;
     *)
       if [ "$spec" = blocked ]; then action=blocked
+      elif [ "$intake" = open ]; then action=intake
+      elif [ "$prototype" = waiting ]; then action=try-prototype
       elif [ "$prototype" = open ]; then action=prototype
       elif [ "$spec" = approved ]; then action=done
       elif [ "$spec" != none ]; then action=continue
@@ -166,7 +185,7 @@ rows | while IFS="$US" read -r id title priority status notes; do
 
   rel=
   [ -n "$folder" ] && rel=${folder#"$ROOT/"}
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-    "$id" "$action" "$status" "$spec" "$open" "$prototype" "$design" \
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$id" "$action" "$status" "$intake" "$spec" "$open" "$prototype" "$design" \
     "$(dash "$rel")" "$title" "$(dash "$notes")"
 done

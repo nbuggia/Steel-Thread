@@ -3,7 +3,7 @@ name: st-verify
 description: The gates around writing a Simple or Complex task's code from its Approved design — tests first, a commit per slice, validation against the spec and design, the diff review — then finishing the task by applying the design's Lasting Changes, and closing it once the customer's test pass succeeds. Use once a task's design is Approved and before writing its code, when resuming work on a slice, when asked to implement a planned change, when a task's code is done but its Lasting Changes aren't applied, or when the customer reports the results of a test pass or bugs they found testing a task.
 ---
 
-This is steps 5 and 6 of `.steel-thread/framework/development.md`. A Trivial change doesn't use this skill; follow Trivial Changes there. Start only from an Approved design, or an Approved slicing plan at Complex rigor.
+This is the Tests and Code step and the Finish step of `.steel-thread/framework/development.md`. A Trivial change doesn't use this skill; follow Trivial Changes there. Start only from an Approved design, or an Approved slicing plan at Complex rigor.
 
 Write the code your own way. This skill adds the checks before, between, and after. Work one slice at a time, or the whole design if it has no slicing plan, and read the sections of `docs/engineering/CONVENTIONS.md`, and the convention skills, for the areas the slice touches. Follow those rules and the patterns the surrounding code uses; a departure the design doesn't give a reason for goes in the commit message with one. Where the code you're following breaks a rule, follow the rule, not the code. A new pattern or exception the design doesn't list follows `.steel-thread/framework/files/conventions.md`: keep one way to do each job, tell the customer in one line, and add a Lasting Changes row.
 
@@ -36,7 +36,7 @@ When the verdict is READY and no mismatch is open, finish the task.
 
 ## Finish the task
 
-This is step 6. **Skip when:** the task is Trivial, or has no work entry. A task with a work entry is not done until its design's Lasting Changes are applied. If its `bugs.md` has an unticked item, settle it first, as Bugs from the Customer below says.
+This is development.md's Finish step. **Skip when:** the task is Trivial, or has no work entry. A task with a work entry is not done until its design's Lasting Changes are applied. If its `bugs.md` has an unticked item, settle it first, as Bugs from the Customer below says.
 
 1. **Apply the Lasting Changes.** Write each row of the design's Lasting Changes into the document it names, describing what was actually built. Create what doesn't exist yet: CONTRACTS.md from st-dev-setup's `contracts-template.md`, or the feature's PRD section in the format `.steel-thread/framework/files/prd.md` gives. Nothing else from the planning docs needs saving: the spec's rules already live in the tests and manual tests you just validated, and the evidence is in the commit messages.
 2. **Settle the leftovers.** Take every IDEA, Reviewer Idea, and open DEFER from the task's reviews through Leftovers in `.steel-thread/framework/reviews.md`, and log each outcome.

@@ -5,7 +5,7 @@ description: Turn an approved technical design into thin vertical implementation
 
 # Slice Tech Design
 
-This is step 4 of `.steel-thread/framework/development.md`. Use only after an Approved design exists. Revise the plan in place while the task is open.
+This is the Slicing Plan step of `.steel-thread/framework/development.md`. Use only after an Approved design exists. Revise the plan in place while the task is open.
 
 ## 1. Load
 

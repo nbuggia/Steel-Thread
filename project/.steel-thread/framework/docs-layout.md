@@ -17,9 +17,9 @@ docs/
     next-pass.md                ← checks waiting for the customer's next test pass
   work/                         ← scaffolding, never searched: one folder per task
     T-014-first-save-filename/
-      notes.md                  ← raw ideas from before the spec, if there were any
+      intake.md                 ← the idea, shaped with the customer: a brief, and their raw notes
+      prototype/                ← what the brief or spec couldn't settle by talking
       spec.md                   ← the behavior delta
-      prototype/
       design.md
       slices.md
       bugs.md                   ← what the customer found testing it, if anything
@@ -62,7 +62,7 @@ Rules:
 
 **Planning docs are inputs to one task. When the task is done, everything the next change needs is in the code, the tests, and the lasting documents.** From then on, nothing relies on or links to that task's planning docs; they are kept only as history.
 
-The planning docs are a task's notes, spec, prototype, tech design, slicing plan, and bug list, with their review findings. While the task is open they can be rewritten freely, except the customer's own words in the notes and bug list: there is no history to keep, because none of them is a record. The design's Lasting Changes list everything that lasts; finishing the task applies them, and leaves the folder in `docs/work/` as history.
+The planning docs are a task's intake, prototype, spec, tech design, slicing plan, and bug list, with their review findings. While the task is open they can be rewritten freely, except the customer's own words in the intake's Notes and the bug list: there is no history to keep, because none of them is a record. The design's Lasting Changes list everything that lasts; finishing the task applies them, and leaves the folder in `docs/work/` as history.
 
 Behavior is intended or accidental:
 
@@ -73,14 +73,16 @@ So a test's name is a behavior statement in users' terms, and a change that brea
 
 **Current behavior** is rebuilt from the promises, never from a planning doc. To learn how an area behaves today, read its feature section in `docs/PRD.md`, its tests by name, its manual tests, CONTRACTS.md, and the comments in the code it runs through.
 
-## Notes and Bug Lists
+## Intakes and Bug Lists
 
-Two optional files in a work entry hold what the customer said, before the spec and after the build. Either of you can create or add to them. Keep the customer's words as they wrote or said them: add to them, but never reword or delete them. Screenshots go in the same folder.
+Two optional files in a work entry hold what the customer said, before the spec and after the build. Either of you can create or add to them. Keep the customer's words in an intake's Notes and a bug list as they wrote or said them: add to them, but never reword or delete them. Screenshots go in the same folder.
 
-**`notes.md` holds the raw thinking about a task that has no Approved spec yet.** When the customer shares ideas for such a task and isn't ready to spec it, write them there instead of leaving them in the conversation. It has no template. Date what you add, and keep what the customer decided apart from what you propose, so a proposal is never read later as a decision. It is separate from the task's Notes in TASKS.md, which stay one short phrase.
+**`intake.md` holds an idea while it is shaped, before its spec.** Its Brief is the idea as it stands now, and its Notes are the raw thinking behind it. When the customer shares ideas for a task with no Approved spec, write them there instead of leaving them in the conversation. The st-intake skill owns its format and runs the conversation. Its Notes are separate from the task's Notes in the task list.
 
+- **The spec starts only once the customer has closed it.**
 - **It is input to the spec, never a substitute for one.** No design or code starts from it.
-- **Once the spec is Approved, the spec wins** wherever the two differ, and the notes are history. A later change of mind goes in the spec.
+- **A `notes.md`** is an intake from an older version of Steel Thread that hasn't been shaped yet. With no spec, treat it as an Open intake; st-intake moves it into an `intake.md`.
+- **Once the spec is Approved, the spec wins** wherever the two differ, and the intake is history. A later change of mind goes in the spec.
 
 **`bugs.md` holds what the customer finds using a task's build, until the task is done.** One checkbox per item, with its outcome added after an arrow:
 
@@ -97,15 +99,18 @@ Two optional files in a work entry hold what the customer said, before the spec 
 
 ## Document States
 
-A spec, tech design, or slicing plan records its state on a `status:` line in its frontmatter. `notes.md` and `bugs.md` have no status. Prototypes have none either: an empty or filled Answer section shows whether the question was answered.
+An intake, spec, tech design, or slicing plan records its state on a `status:` line in its frontmatter, and a prototype in its `README.md`'s. `bugs.md` has no status. A prototype with no `status:` line is from an older version of Steel Thread: it is Closed if its Answer is filled in, and Open if not.
 
 | Document | States |
 | --- | --- |
+| Intake, prototype | Open → Closed |
 | Spec, tech design, slicing plan | Draft → Approved, or Blocked |
 | Slice, inside a slicing plan | Pending → Done, or Blocked |
 
 What each state means:
 
+- **Open** — still being shaped or built. An intake waits for the customer; so does a prototype once its Answer is written.
+- **Closed** — settled, so the spec can start from it. The customer closes an intake, and a prototype of how something looks, feels, or behaves, by telling you or by editing the line. You close a technical prototype.
 - **Draft** — being written. Nothing downstream may rely on it.
 - **Approved** — it passed its review and has no open `[NEEDS DECISION]` markers, so the next step can start from it. You set it.
 - **Pending** — the slice has not started.
@@ -114,7 +119,7 @@ What each state means:
 
 Rules:
 
-- **A step starts only from an Approved document.** A tech design is drafted from an Approved spec, and a slicing plan from an Approved design. A prototype is the exception: it can run while the spec is still Draft, because its answer often settles the spec's open questions.
+- **A step starts only from a settled document.** A spec is written from a Closed intake and Closed prototypes, if the task has them, a tech design from an Approved spec, and a slicing plan from an Approved design. A prototype the spec itself called for is the exception: it runs while the spec is still Draft, and the spec is Approved only after it closes.
 - **Going back is allowed, and must be said out loud.** If a later step shows an Approved document is wrong, revise it, set it back to Draft, tell the customer why, and block only the work that depends on the part that changed.
 - **A task's documents finish together, when the task is done.** There is no Done state for a document: finishing the task applies the design's Lasting Changes, and the folder stays behind as history.
 

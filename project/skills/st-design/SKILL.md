@@ -5,7 +5,7 @@ description: Create a technical design before it is implemented, at the rigor le
 
 # Create Tech Design
 
-This is step 3 of `.steel-thread/framework/development.md`. This file describes the process; the rigor level you pick in step 1 decides which template you fill in. Every design belongs to one task in TASKS.md, and goes in that task's folder in `docs/work/`. List what must outlast it in its Lasting Changes section, which the st-verify skill applies when the task is finished.
+This is the Tech Design step of `.steel-thread/framework/development.md`. This file describes the process; the rigor level you pick in step 1 decides which template you fill in. Every design belongs to one task in TASKS.md, and goes in that task's folder in `docs/work/`. List what must outlast it in its Lasting Changes section, which the st-verify skill applies when the task is finished.
 
 ## 1. Rigor Level
 
@@ -63,7 +63,7 @@ List the Lasting Changes: what this task adds to the lasting documents, each wit
 
 Choose the test points: where the change will be tested, preferring existing test points to new ones, and the highest-level one that can prove the behavior. Fewer is better. Each names the spec rules it proves, such as B.2, E.1, or a limit, and every rule needs a test point or a manual test. The st-verify skill writes the tests against these and nowhere else.
 
-Design for testability. Testable means each operation in the Operation table has a test that goes through the real boundary it crosses: an integration test, as development.md describes in step 5. A unit test with that boundary faked doesn't count. If a boundary can't be tested that way, treat it as a design problem: reshape the design so it can be, or record a manual check and the reason. For each operation that crosses a boundary, also name the existing UI or integration test that already exercises that path end to end, or write "none, because…"; a new low-level test can pass while the path users take still breaks.
+Design for testability. Testable means each operation in the Operation table has a test that goes through the real boundary it crosses: an integration test, as Testing in development.md describes. A unit test with that boundary faked doesn't count. If a boundary can't be tested that way, treat it as a design problem: reshape the design so it can be, or record a manual check and the reason. For each operation that crosses a boundary, also name the existing UI or integration test that already exercises that path end to end, or write "none, because…"; a new low-level test can pass while the path users take still breaks.
 
 Scope can still change while you draft. If an edge case turns up that costs more than the rest of the design combined, propose narrowing it the same way as in §2. The simplification takes effect only if the user accepts it.
 

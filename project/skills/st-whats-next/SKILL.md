@@ -24,6 +24,7 @@ Then find the first row that matches. A skipped objective counts as done, unless
 | The customer says the direction has changed | Reframe |
 | The current task's code is finished, and it has a work entry | Finish the task |
 | Tasks in the current milestone are blocked on the customer | Answer the blocked questions |
+| The current task's intake is Open, or its prototype has an Answer and is Open | Close the intake or prototype |
 | `docs/pending-approvals.md` exists | Settle pending approvals |
 | Tasks await a test pass, and either the current milestone has no other open work, three or more are waiting, or one has waited a week | Run the test pass |
 | Open or in-progress tasks in the current milestone | Resume |
@@ -70,7 +71,7 @@ Use the st-dev-setup skill. It learns the stack from the code, or from the objec
 
 If the project shows signs of a task system already in use, such as issues cited in commits or a tasks file, ask once whether Steel Thread should keep its tasks there instead of in `docs/TASKS.md`: "You already track work in GitHub Issues. Should I keep our tasks there, or in a file in this repo?" If there, set it up as `other-task-systems.md` in the st-tasks skill's folder says.
 
-Propose milestones based on the objective: typically one milestone per release of the product, each ending in something users can run. The first tasks are usually the first release's features, each starting with a spec (see `.steel-thread/framework/development.md`).
+Propose milestones based on the objective: typically one milestone per release of the product, each ending in something users can run. The first tasks are usually the first release's features, each starting with an intake (see `.steel-thread/framework/development.md`).
 
 "Based on the objective, I'd suggest three releases — [names]. Does that feel right, or should we adjust?"
 
@@ -94,7 +95,7 @@ This is the moment the customer would otherwise spend reconstructing where they 
 
 ### Rebuild where they left off
 
-1. Start from the current task in TASKS.md and its Notes, its slicing plan, `bugs.md`, or `notes.md` if it has one, and the recent git log. Unticked items in `bugs.md` are the next step: use Bugs from the Customer in the st-verify skill.
+1. Start from the current task in TASKS.md and its Notes, its slicing plan, `bugs.md`, or `intake.md` if it has one, and the recent git log. Unticked items in `bugs.md` are the next step: use Bugs from the Customer in the st-verify skill.
 2. Read the Active decisions that touch that task.
 3. Open the actual files the in-flight work lives in, and check for uncommitted changes. Files may have changed outside the session.
 4. If the Notes and the files disagree, trust the files, say so, and correct the Notes: "T-002's Notes say calculate_window() has no logic, but it's half written — the frost offset is done, the crop lookup isn't."
@@ -131,6 +132,13 @@ A task's code is finished. Say so in one line, "T-014's code is done, so the nex
 Tasks are waiting on the customer, often parked by an st-auto-build run. For each blocked task in the current milestone, read its Notes and open its work entry's documents by path for their `[NEEDS DECISION]` markers and `Blocked:` lines. Resolve them all in one st-elevate session, grouped by task, each with your recommendation, asking first the questions whose answers settle the most. Put each one in terms of what changes for the customer and their users.
 
 Move each answer into its document, with a `Why:` line, remove the marker, and unblock the task with the st-tasks skill. Commit it all. Then come back to Choose the next step, or offer another st-auto-build run if the customer uses it.
+
+## Close the intake or prototype
+
+The next step is the customer's: the spec can't start until they close it. Look at the other open tasks in the milestone too, and say how many are waiting the same way, since each one is work st-auto-build can't do until then.
+
+- **An Open intake,** or a `notes.md` with no spec yet: use the st-intake skill to pick it up where it stands. Say where the idea is and what is left: "The offline mode idea has its pillars; what's left is whether the first version syncs."
+- **An Open prototype with an Answer:** say what question it answers, how to open it, and which answer you recommend. When they close it, bring the answer into the intake's Brief or the spec.
 
 ## Settle pending approvals
 

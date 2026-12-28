@@ -94,7 +94,7 @@ E.1 WHEN \[condition\] THE SYSTEM SHALL \[behavior\].
 
 ## 12. Deferred
 
-\[Use cases that wait, chosen while shaping the spec. Each becomes a BACKLOG.md row at close, with this task as its Source. Rows may stay rough. A reviewer's ideas go in Reviewer Ideas, not here.\]
+\[Use cases that wait, chosen while setting the scope or in the intake. Each becomes a BACKLOG.md row at close, with this task as its Source. Rows may stay rough. A reviewer's ideas go in Reviewer Ideas, not here.\]
 
 - \[feature\] — \[why it waits\]
 
