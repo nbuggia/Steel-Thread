@@ -104,6 +104,33 @@ def answered(readme):
     return False
 
 
+def prototype_state(folder):
+    """"none"; "open", still to build or answer; "waiting", answered but not
+    closed, so the customer has to try it; or "closed". A README with no status:
+    line, from before prototypes had one, is closed once it has an Answer."""
+    if not folder.is_dir():
+        return "none"
+    readme = folder / "README.md"
+    if not readme.is_file():
+        return "open"
+    status = doc_status(readme)
+    if status == "closed":
+        return "closed"
+    if not answered(readme):
+        return "open"
+    return "closed" if status == "unknown" else "waiting"
+
+
+def intake_state(folder):
+    """"none", "open", or "closed". Anything but Closed is open: only the customer
+    closes one. A notes.md with no spec is an intake from an older version."""
+    status = doc_status(folder / "intake.md")
+    if status == "none":
+        old = (folder / "notes.md").is_file() and not (folder / "spec.md").is_file()
+        return "open" if old else "none"
+    return "closed" if status == "closed" else "open"
+
+
 def slice_counts(path):
     """(slices, slices not Done) in a slicing plan, from each slice's Status row."""
     if not path.is_file():
@@ -134,7 +161,7 @@ def task_state(root, task):
                 folder = d
                 break
     state = dict(task, folder=folder, spec="none", design="none", rigor="", slices_planned=0,
-                 plan="none", slices=0, pending=0, prototype="none")
+                 plan="none", slices=0, pending=0, intake="none", prototype="none")
     if folder:
         state["spec"] = doc_status(folder / "spec.md")
         design = frontmatter(folder / "design.md")
@@ -145,12 +172,20 @@ def task_state(root, task):
             state["slices_planned"] = int(planned.group()) if planned else 0
         state["plan"] = doc_status(folder / "slices.md")
         state["slices"], state["pending"] = slice_counts(folder / "slices.md")
-        readme = folder / "prototype" / "README.md"
-        if readme.is_file():
-            state["prototype"] = "answered" if answered(readme) else "open"
-        elif (folder / "prototype").is_dir():
-            state["prototype"] = "open"
+        state["intake"] = intake_state(folder)
+        state["prototype"] = prototype_state(folder / "prototype")
     return state
+
+
+def waiting_on(s):
+    """What the customer has to close before this task can go on, or None."""
+    if s["design"] != "none":
+        return None
+    if s["intake"] == "open":
+        return "its intake is open"
+    if s["prototype"] == "waiting":
+        return "its prototype is ready to try"
+    return None
 
 
 def next_step(s):
@@ -189,17 +224,18 @@ def workable(status):
     return status.startswith("open") or status.startswith("in progress")
 
 
-def pick_task(rows):
-    """The first in-progress task, else the first open one."""
+def pick_task(root, rows):
+    """The first in-progress task, else the first open one, skipping any that
+    waits for the customer to close its intake or prototype."""
     for prefix in ("in progress", "open"):
         for t in rows:
-            if t["status"].startswith(prefix):
+            if t["status"].startswith(prefix) and not waiting_on(task_state(root, t)):
                 return t
     return None
 
 
 def fingerprint(s):
-    keys = ("status", "notes", "spec", "design", "plan", "pending", "prototype")
+    keys = ("status", "notes", "spec", "design", "plan", "pending", "intake", "prototype")
     return tuple(s[k] for k in keys)
 
 
@@ -371,7 +407,12 @@ def plan_lines(root, rows):
     lines = []
     for t in rows:
         if workable(t["status"]):
-            lines.append("  %s  %-9s %s" % (t["id"], next_step(task_state(root, t)), t["title"]))
+            s = task_state(root, t)
+            waits = waiting_on(s)
+            if waits:
+                lines.append("  %s  %-9s %s: %s" % (t["id"], "waiting", t["title"], waits))
+            else:
+                lines.append("  %s  %-9s %s" % (t["id"], next_step(s), t["title"]))
         elif t["status"].startswith("blocked"):
             lines.append("  %s  %-9s %s: %s" % (t["id"], "blocked", t["title"], t["notes"]))
     return lines
@@ -394,12 +435,18 @@ def report(root, milestone, results, deploys, reason, log_dir):
     now = next((m for m in milestones if m["name"] == milestone), None) or task_list.current(milestones)
     if now:
         rows = now["tasks"]
-        in_flight = [t for t in rows if workable(t["status"])]
+        states = [(t, task_state(root, t)) for t in rows if workable(t["status"])]
+        in_flight = [t for t, s in states if not waiting_on(s)]
+        waiting = [(t, waiting_on(s)) for t, s in states if waiting_on(s)]
         blocked = [t for t in rows if t["status"].startswith("blocked")]
         if in_flight:
             print("\nStill to do:")
             for t in in_flight:
                 print("  %s %s: %s next" % (t["id"], t["title"], next_step(task_state(root, t))))
+        if waiting:
+            print("\nWaiting for you to close (st-whats-next will walk you through them):")
+            for t, waits in waiting:
+                print("  %s %s: %s" % (t["id"], t["title"], waits))
         if blocked:
             print("\nWaiting on you (st-whats-next will walk you through them):")
             for t in blocked:
@@ -534,7 +581,7 @@ def main():
             now = task_list.current(load_milestones(root))
             if now is None or now["name"] != milestone:
                 break
-            task = pick_task(now["tasks"])
+            task = pick_task(root, now["tasks"])
             if task is None:
                 break
             s = task_state(root, task)
@@ -584,6 +631,10 @@ def main():
                     raise Stop("--max-tasks reached")
             elif status.startswith("blocked"):
                 print("  %s is blocked; moving on: %s" % (task["id"], after["notes"]), flush=True)
+            else:
+                waits = waiting_on(task_state(root, after))
+                if waits:
+                    print("  %s waits for you; moving on: %s" % (task["id"], waits), flush=True)
     except Stop as e:
         reason = str(e)
         ok = reason.startswith("--max-") or reason == "every milestone is done"
