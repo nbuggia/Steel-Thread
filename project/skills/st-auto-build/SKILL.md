@@ -43,7 +43,7 @@ Options:
 
 It stops between steps, never mid-step, so stopping loses nothing: every step ends in a pushed commit. The next run starts from the files.
 
-While it runs, it keeps the computer from sleeping and the screen from locking: with `caffeinate` on macOS, and `systemd-inhibit` on Linux. Either lets go when the run ends, even if it's killed. On other systems, set the computer not to sleep for the run. On macOS, a review or finish step, and a deploy, first wait while the screen is locked, since native UI tests and building an installer need it unlocked; the run prints that it's waiting.
+While it runs, it keeps the computer from sleeping and the screen from locking: with `caffeinate` on macOS, and `systemd-inhibit` on Linux, where closing a laptop's lid doesn't suspend it either. Either lets go when the run ends, even if it's killed. On other systems, set the computer not to sleep for the run. On macOS, a review or finish step, and a deploy, first wait while the screen is locked, since native UI tests and building an installer need it unlocked; the run prints that it's waiting.
 
 **Without the script,** run the same steps by hand: in a fresh session for each step, find the task and step as Choosing the Next Step says, and run that step's skill. The customer is there, so ask as the skill says rather than following the unattended rules.
 
