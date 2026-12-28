@@ -20,7 +20,7 @@ Every spec belongs to one task. Find it in TASKS.md, or propose one with the st-
 - **A new feature or a fuzzy idea with no intake,** by the Intake step of development.md: use the st-intake skill first. When the customer has already said what matters, that is one short message.
 - **An Open prototype:** finish it, or ask the customer to close it, as the Prototype step says.
 
-Then start from the intake's Brief. Don't ask again about what the customer settled there. Its For and Core Value become the spec's Users, its Not Doing carries over, and each pillar must show up in the rules. Account for every idea of theirs: a rule in the spec, or a line under Deferred or Not Doing. If the work shows the Brief is wrong, take it back to the customer instead of quietly departing from it.
+Then start from the intake's Brief. Don't ask again about what the customer settled there. Where it has them, its For and Core Value become the spec's Users, its Not Doing carries over, and each pillar shows up in the rules. Account for every idea of theirs: a rule in the spec, or a line under Deferred or Not Doing. If the work shows the Brief is wrong, take it back to the customer instead of quietly departing from it.
 
 Read CONTEXT.md and the Active decisions that touch the feature. Then rebuild how the product behaves today in the area the task changes, from the sources "Planning Docs Are Scaffolding" in `.steel-thread/framework/docs-layout.md` lists. Write the summary into the spec's Current Behavior section, citing where each point came from. It is for this task's review; it is never kept anywhere else. A new feature has no current behavior: say so in one line.
 

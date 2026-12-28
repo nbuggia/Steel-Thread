@@ -11,7 +11,7 @@ last updated: YYYY-MM-DD
 
 ## Brief
 
-\[The idea as it stands now, under a page. Rewrite it freely. End a line the customer hasn't said or agreed to with `(proposed)`.\]
+\[The idea as it stands now, well under a page. Rewrite it freely. Only The idea is always here; use the other parts when the idea needs them, and leave out the rest, headings and all. End a line the customer hasn't said or agreed to with `(proposed)`.\]
 
 **The idea:** \[one or two sentences a stranger would understand\]
 
@@ -21,7 +21,7 @@ last updated: YYYY-MM-DD
 
 ### Pillars
 
-\[Three to five things that must be true for it to be good, most important first. Dropping one would make it a different product.\]
+\[The few things that must be true for it to be good, most important first.\]
 
 1. \[pillar\] — \[why it matters\]
 
@@ -35,13 +35,13 @@ last updated: YYYY-MM-DD
 
 ### Considered
 
-\[Optional. Other framings the customer turned down.\]
+\[Other ways to do it that the customer turned down.\]
 
-- \[framing\] — \[why not\]
+- \[alternative\] — \[why not\]
 
 ### Open Questions
 
-\[Optional. Only unanswered ones, each with who or what will answer it: the customer, a prototype, or the spec.\]
+\[Only unanswered ones, each with who or what will answer it: the customer, a prototype, or the spec.\]
 
 - \[question\] — \[who or what answers it\]
 

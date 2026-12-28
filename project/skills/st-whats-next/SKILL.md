@@ -137,7 +137,7 @@ Move each answer into its document, with a `Why:` line, remove the marker, and u
 
 The next step is the customer's: the spec can't start until they close it. Look at the other open tasks in the milestone too, and say how many are waiting the same way, since each one is work st-auto-build can't do until then.
 
-- **An Open intake,** or a `notes.md` with no spec yet: use the st-intake skill to pick it up where it stands. Say where the idea is and what is left: "The offline mode idea has its pillars; what's left is whether the first version syncs."
+- **An Open intake,** or a `notes.md` with no spec yet: use the st-intake skill to pick it up where it stands. Say where the idea is and what is left: "The offline mode idea is mostly there; what's left is whether the first version syncs."
 - **An Open prototype with an Answer:** say what question it answers, how to open it, and which answer you recommend. When they close it, bring the answer into the intake's Brief or the spec.
 
 ## Settle pending approvals
