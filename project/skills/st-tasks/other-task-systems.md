@@ -57,7 +57,7 @@ If the system's own command prints something else, write a small script in the p
 
 ## Working With It
 
-- **Follow the system's instructions** for how to read, add, and change a task. SKILL.md's Format and Older Format sections, and what it says about rows and columns, are for `TASKS.md` only.
+- **Follow the system's instructions** for how to read, add, and change a task. Look things up that way too, such as a task's full text or a new task's ID, and never open the file the system keeps them in: its layout is the system's own, and can change. SKILL.md's Format and Older Format sections, and what it says about rows and columns, are for `TASKS.md` only.
 - **Steel Thread's rules on the work still hold:** what each status means, what goes in Notes, what needs the customer's approval, and when a task is finished. Where a skill says to set a status, set the one `statuses` maps to it.
 - **Finish a task** by setting its done status, if there is one, and closing it, if the system closes tasks. **Drop a task** by closing it, and say why where the system lets you.
 - **The current milestone** is the first with an unfinished task. A milestone is finished when every task in it is; there is nothing to mark.
