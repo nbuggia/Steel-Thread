@@ -143,11 +143,29 @@ The prompt names the step and the task. Nobody is watching this session, and nob
 Settle it by what the question is:
 
 - **Critical input or a high-judgment decision** (Who Decides in development.md), a finding `.steel-thread/framework/reviews.md` sends to the customer, a spec mismatch users would notice, or an action the permissions refused: block the task. Mark the question in the document it belongs to, `[NEEDS DECISION: <question>]`, and add a `Blocked:` line, as st-spec-all does. Finish everything that doesn't depend on it. Block the task with the st-tasks skill, with the question and your recommendation in Notes, in terms of what changes for the customer and their users. Commit, and end.
-- **An approval of something you propose:** a DECISIONS.md entry, a CONTEXT.md term, a PRD.md change, a BACKLOG.md row, a new task, or a split: queue it in `docs/pending-approvals.md` (below) and keep going. None of these change the code, so the work doesn't wait for them.
+- **An approval of something you propose:** a DECISIONS.md entry, a CONTEXT.md term, a PRD.md change, a BACKLOG.md row, a new task, or a split: queue it for the customer (Pending Approvals, below) and keep going. None of these change the code, so the work doesn't wait for them.
 - **Something to tell the customer,** such as a new pattern or a decision you made: put it in the commit message and your `AUTO-BUILD:` line.
 
 ## Pending Approvals
 
-`docs/pending-approvals.md` holds the proposals that unattended steps queued for the customer. Create it from `pending-approvals-template.md` in this skill's folder when the first proposal is queued, with one section per task and one checkbox per proposal. Write each proposal in full, exactly as it would go into its file, so the customer can approve it as written.
+What an unattended step proposes waits where the customer already answers questions. If the task system has comments, that is a comment on the task it came from. If it has none, as in TASKS.md, it is `docs/pending-approvals.md`.
 
-To settle them, when the st-whats-next skill sends the customer here: show every proposal in one message, grouped by task, each with your recommendation. Write the ones the customer approves into their files, as each file's rules in `.steel-thread/framework/files/` say, and add approved tasks with the st-tasks skill. Remove each section once its proposals are settled, and delete the file once it has no sections. Commit it all as `Settle pending approvals`.
+**Write each proposal to make sense on its own,** since the customer hasn't seen the work:
+
+1. In plain words: what it is, what a yes changes, and your recommendation with its reason. Explain a decision or a rule instead of citing only its number.
+2. Last, after a line that says `Exact text:`, what goes into the file, in full, or a new task's title, milestone, and description. The customer approves it as written.
+
+**As comments:** put one proposal in each, asked as Asking the customer in `other-task-systems.md` in the st-tasks skill's folder says. In a shell command, put the text in single quotes, with each apostrophe written as `'\''`: in double quotes, the shell runs whatever is in backticks.
+
+A finished task leaves the customer's view, and its proposals with it. So a task that would be marked `done` with a proposal unanswered, from this step or an earlier one, is marked `awaiting test` instead. While a task is `awaiting test` with any unanswered, its Notes tell the customer how many there are, and the `Agent:` line starts `Proposals waiting`, which the report and the st-whats-next skill look for.
+
+**In the file:** create it from `pending-approvals-template.md` in this skill's folder when the first proposal is queued, with one section per task and one checkbox per proposal.
+
+**To settle them,** when the st-whats-next skill sends the customer here:
+
+1. Read the file, if there is one, and the comments of each task whose Notes say `Proposals waiting`. A comment the customer has answered is settled by that answer; if the answer is a question, reply to it.
+2. Show the rest in one message, grouped by task, each with your recommendation. When the customer answers one here instead of on its task, reply to its comment with what they decided, so the task holds the record.
+3. Write the approved ones into their files, as each file's rules in `.steel-thread/framework/files/` say, and add approved tasks with the st-tasks skill.
+4. Once all of a task's are settled, take `Proposals waiting` out of its Notes, and mark it `done` unless checks for its test pass remain. In the file, remove its section, and delete the file once it has none.
+
+Commit it all as `Settle pending approvals`.

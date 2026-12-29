@@ -42,7 +42,7 @@ Status is exactly one of these values:
 | `open` | Not started, or still being planned: its intake or a prototype is Open | Nothing, or what it needs first, such as the intake or prototype to close. The st-spec-all skill writes `Spec approved; design next`, or for a task that needs none `No spec: Trivial, <criterion>` or `No spec: <why>`, and reads the `No spec` prefix on its next run. |
 | `in progress` | Being worked on, with any intake and prototype it has Closed | What is in progress, such as the slice. The st-auto-build skill writes the next step, such as `Code done; review next`, and reads `review next` and `finish next`. |
 | `blocked` | Can't move until the customer decides or supplies something | What would unblock it |
-| `awaiting test YYYY-MM-DD` | Code done, reviewed, and its Lasting Changes applied; only checks left for the customer's test pass remain. The date is when it started waiting. | How many checks, in `docs/manual-tests/next-pass.md` |
+| `awaiting test YYYY-MM-DD` | Code done, reviewed, and its Lasting Changes applied; only checks left for the customer's test pass, or proposals waiting for their answer, remain. The date is when it started waiting. | How many checks, in `docs/manual-tests/next-pass.md`, and `Proposals waiting` while any has no answer |
 | `done YYYY-MM-DD` | Finished | The task's last code commit, if the project uses version control, and any D- and FM- IDs it added. Never a path into `docs/work/`. |
 | `dropped YYYY-MM-DD` | No longer matters | Why |
 
@@ -76,7 +76,7 @@ Adding tasks and milestones needs the customer's approval; ask in one line as th
 - **Block a task:** set it to `blocked`, with what would unblock it in Notes. **Unblock:** set it back to `open` or `in progress`, and say which decision or event cleared it. An intake or a prototype waiting for the customer to close it is not a block: the task stays `open`, with what to close in Notes.
 - **Wait for a test pass:** set it to `awaiting test` with today's date, when the st-verify skill leaves checks for the customer's test pass.
 - **Finish a task:** set it to `done` with today's date, and replace Notes with what the task produced.
-  - A task that has a work entry (`docs/work/T-NNN-*/`) is finished only once its design's Lasting Changes are applied, its test-pass checks have passed, and its `bugs.md`, if it has one, has no unticked item. If not, use the st-verify skill first, which comes back here.
+  - A task that has a work entry (`docs/work/T-NNN-*/`) is finished only once its design's Lasting Changes are applied, its test-pass checks have passed, the proposals in its comments are settled, and its `bugs.md`, if it has one, has no unticked item. If not, use the st-verify skill first, which comes back here.
   - A Trivial change (see Rigor Levels in development.md) needs no task; its commit is the record, so don't propose one. If it already has a task, that task is finished when its work is, as is any other task with no work entry.
 - **Drop a task:** set it to `dropped` with today's date, and say why in Notes.
 - **Reprioritize:** change the priority or move the row within its milestone. The customer can also reorder by editing the file; treat what they wrote as current.

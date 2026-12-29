@@ -451,6 +451,13 @@ def report(root, milestone, results, deploys, reason, log_dir):
             print("\nWaiting on you (st-whats-next will walk you through them):")
             for t in blocked:
                 print("  %s %s: %s" % (t["id"], t["title"], t["notes"]))
+        # Pending Approvals in SKILL.md: a task system with comments holds them there.
+        asking = [t for t in rows if task_list.unfinished(t)
+                  and "proposals waiting" in t["notes"].lower()]
+        if asking:
+            print("\nProposals waiting for your approval, in the comments of:")
+            for t in asking:
+                print("  %s %s" % (t["id"], t["title"]))
     for path, what in (("docs/pending-approvals.md", "Proposals waiting for your approval"),
                        ("docs/manual-tests/next-pass.md", "Checks waiting for your test pass")):
         if (root / path).is_file():

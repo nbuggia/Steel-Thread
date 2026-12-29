@@ -1,17 +1,13 @@
 # Pending Approvals
 
-\[Proposals auto-build queued while working unattended, one section per task. Each one is written exactly as it would go into its file. Approve, change, or reject each; the agent writes the approved ones, removes a task's section once all its proposals are settled, and deletes this file when it is empty.\]
+\[Proposals auto-build queued while working unattended, one section per task, for a task list with no comments. Say each in plain words that make sense without having seen the work, then give its exact text. Approve, change, or reject each; the agent writes the approved ones, removes a task's section once all its proposals are settled, and deletes this file when it is empty.\]
 
 ## T-NNN \[Task title\] · YYYY-MM-DD
 
-- [ ] DECISIONS.md: \[the entry's title\] — \[why this task proposes it\]
+- [ ] **\[A decision to record, an idea for later, a new task, a word to define, or a PRD change\]: \[what it is, in a few words\].** \[What it means for the customer and their users, and what a yes changes.\]
 
-  \[The entry in full, in the format `.steel-thread/framework/files/decisions.md` gives.\]
+  **Recommend \[yes or no\]:** \[why\]
 
-- [ ] PRD.md, \[section\]: \[the change in one line\]
+  Exact text: \[the file it goes in\]
 
-  \[The new text in full.\]
-
-- [ ] BACKLOG.md: \[feature\] · Later — \[source\]
-- [ ] CONTEXT.md: \[term\] — \[definition\]
-- [ ] TASKS.md: add \[task\] to \[milestone\], \[priority\] — \[why\]
+  \[The entry, section, row, term, or task in full, in the format its file's rules in `.steel-thread/framework/files/` give.\]
