@@ -25,7 +25,7 @@ Then find the first row that matches. A skipped objective counts as done, unless
 | The current task's code is finished, and it has a work entry | Finish the task |
 | Tasks in the current milestone are blocked on the customer | Answer the blocked questions |
 | The current task's intake is Open, or its prototype has an Answer and is Open | Close the intake or prototype |
-| `docs/pending-approvals.md` exists | Settle pending approvals |
+| `docs/pending-approvals.md` exists, or an unfinished task's Notes say `Proposals waiting` | Settle pending approvals |
 | Tasks await a test pass, and either the current milestone has no other open work, three or more are waiting, or one has waited a week | Run the test pass |
 | Open or in-progress tasks in the current milestone | Resume |
 | Every task in the current milestone is done or dropped | Close the milestone |
@@ -142,7 +142,7 @@ The next step is the customer's: the spec can't start until they close it. Look 
 
 ## Settle pending approvals
 
-An st-auto-build run queued proposals for the customer in `docs/pending-approvals.md`: say how many, for which tasks, and use Pending Approvals in the st-auto-build skill to settle them in one message.
+An st-auto-build run queued proposals for the customer, as comments on their tasks or in `docs/pending-approvals.md`. `task_list.py --rows`, in the st-tasks skill's `scripts` folder, shows the Notes of every milestone's unfinished tasks. Say how many proposals, for which tasks, and use Pending Approvals in the st-auto-build skill to settle them in one message.
 
 ## Run the test pass
 

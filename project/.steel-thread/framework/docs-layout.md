@@ -11,7 +11,7 @@ docs/
   TASKS.md                      ← milestones and tasks, in priority order, unless config.json names another system
   BACKLOG.md                    ← future features, not yet committed work
   DECISIONS.md                  ← log of decisions and why they were made
-  pending-approvals.md          ← proposals auto-build queued for the customer, while any wait
+  pending-approvals.md          ← proposals auto-build queued for the customer, while any wait; only when the task system has no comments
   manual-tests/                 ← human-run checks, by product area
     <area>.md
     next-pass.md                ← checks waiting for the customer's next test pass
