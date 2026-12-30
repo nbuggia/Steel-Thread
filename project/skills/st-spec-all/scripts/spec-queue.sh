@@ -22,12 +22,14 @@
 #                  one, and the customer hasn't closed it), or "closed". With no
 #                  status: line, an Answer means closed
 #   action         past-spec   has a design, or is awaiting test: not this skill's
-#                  blocked     the task or its spec is blocked on the customer
 #                  done        the spec is Approved
 #                  no-spec     Notes start "No spec": judged not to need one
 #                              ("No spec: Trivial, ..." for a Trivial change)
 #                  intake      the customer has to close its intake
 #                  try-prototype  the customer has to try its prototype and close it
+#                  needs-you   the customer has to answer something else first: Notes
+#                              start "Needs you:", or the spec is Blocked. An older
+#                              list's "blocked" status counts too
 #                  prototype   a prototype has to be built or answered
 #                  continue    a Draft spec to finish
 #                  assess      nothing yet: decide whether it needs a spec
@@ -167,11 +169,14 @@ rows | while IFS="$US" read -r id title priority status notes; do
   if [ "$design" != none ]; then action=past-spec
   else case $lstatus in
     "awaiting test"*) action=past-spec ;;
-    blocked*) action=blocked ;;
     *)
-      if [ "$spec" = blocked ]; then action=blocked
-      elif [ "$intake" = open ]; then action=intake
+      needs=
+      case $lstatus in blocked*) needs=1 ;; esac
+      # Formatting before the words, such as bold, doesn't hide them.
+      case $(printf '%s' "$lnotes" | sed 's/^[-*_ ]*//') in "needs you:"*) needs=1 ;; esac
+      if [ "$intake" = open ]; then action=intake
       elif [ "$prototype" = waiting ]; then action=try-prototype
+      elif [ -n "$needs" ] || [ "$spec" = blocked ]; then action=needs-you
       elif [ "$prototype" = open ]; then action=prototype
       elif [ "$spec" = approved ]; then action=done
       elif [ "$spec" != none ]; then action=continue

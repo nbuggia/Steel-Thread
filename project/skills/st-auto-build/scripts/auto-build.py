@@ -226,16 +226,21 @@ def workable(status):
 
 def pick_task(root, rows):
     """The first in-progress task, else the first open one, skipping any that
-    waits for the customer to close its intake or prototype."""
+    needs the customer, to answer something or to close its intake or prototype."""
     for prefix in ("in progress", "open"):
         for t in rows:
-            if t["status"].startswith(prefix) and not waiting_on(task_state(root, t)):
+            if (t["status"].startswith(prefix) and not t["needs"]
+                    and not waiting_on(task_state(root, t))):
                 return t
     return None
 
 
+def unchanged(before, after):
+    return all(before[k] == after[k] for k in ("status", "notes", "needs"))
+
+
 def fingerprint(s):
-    keys = ("status", "notes", "spec", "design", "plan", "pending", "intake", "prototype")
+    keys = ("status", "notes", "needs", "spec", "design", "plan", "pending", "intake", "prototype")
     return tuple(s[k] for k in keys)
 
 
@@ -411,10 +416,10 @@ def plan_lines(root, rows):
             waits = waiting_on(s)
             if waits:
                 lines.append("  %s  %-9s %s: %s" % (t["id"], "waiting", t["title"], waits))
+            elif t["needs"]:
+                lines.append("  %s  %-9s %s: %s" % (t["id"], "needs you", t["title"], t["needs"]))
             else:
                 lines.append("  %s  %-9s %s" % (t["id"], next_step(s), t["title"]))
-        elif t["status"].startswith("blocked"):
-            lines.append("  %s  %-9s %s: %s" % (t["id"], "blocked", t["title"], t["notes"]))
     return lines
 
 
@@ -436,9 +441,9 @@ def report(root, milestone, results, deploys, reason, log_dir):
     if now:
         rows = now["tasks"]
         states = [(t, task_state(root, t)) for t in rows if workable(t["status"])]
-        in_flight = [t for t, s in states if not waiting_on(s)]
+        in_flight = [t for t, s in states if not waiting_on(s) and not t["needs"]]
         waiting = [(t, waiting_on(s)) for t, s in states if waiting_on(s)]
-        blocked = [t for t in rows if t["status"].startswith("blocked")]
+        needs = [t for t, s in states if t["needs"] and not waiting_on(s)]
         if in_flight:
             print("\nStill to do:")
             for t in in_flight:
@@ -447,10 +452,10 @@ def report(root, milestone, results, deploys, reason, log_dir):
             print("\nWaiting for you to close (st-whats-next will walk you through them):")
             for t, waits in waiting:
                 print("  %s %s: %s" % (t["id"], t["title"], waits))
-        if blocked:
-            print("\nWaiting on you (st-whats-next will walk you through them):")
-            for t in blocked:
-                print("  %s %s: %s" % (t["id"], t["title"], t["notes"]))
+        if needs:
+            print("\nWaiting for your answer (st-whats-next will walk you through them):")
+            for t in needs:
+                print("  %s %s: %s" % (t["id"], t["title"], t["needs"]))
         # Pending Approvals in SKILL.md: a task system with comments holds them there.
         asking = [t for t in rows if task_list.unfinished(t)
                   and "proposals waiting" in t["notes"].lower()]
@@ -622,7 +627,7 @@ def main():
                 raise Stop("%s is no longer in the task list. Log: %s" % (task["id"], log_path))
             status = after["status"]
             # A task kept outside the repository can move with nothing to commit.
-            if head(root) == before and (status, after["notes"]) == (task["status"], task["notes"]):
+            if head(root) == before and unchanged(task, after):
                 raise Stop("The %s step for %s made no commit. Log: %s" % (step, task["id"], log_path))
             push(root, config)
 
@@ -636,8 +641,8 @@ def main():
                     print("  deployed %s at %s" % (task["id"], commit), flush=True)
                 if args.max_tasks is not None and tasks_finished >= args.max_tasks:
                     raise Stop("--max-tasks reached")
-            elif status.startswith("blocked"):
-                print("  %s is blocked; moving on: %s" % (task["id"], after["notes"]), flush=True)
+            elif after["needs"]:
+                print("  %s needs an answer from you; moving on: %s" % (task["id"], after["needs"]), flush=True)
             else:
                 waits = waiting_on(task_state(root, after))
                 if waits:

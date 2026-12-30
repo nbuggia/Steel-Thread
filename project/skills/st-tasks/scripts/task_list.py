@@ -11,7 +11,7 @@ of truth; this script implements it. It only reads.
 By default it prints the current milestone and its tasks. --in-progress prints
 only the tasks in progress, for session start. --rows prints every unfinished
 task as id, title, priority, status, notes, separated by 0x1f, for
-spec-queue.sh. auto-build.py imports load() and current().
+spec-queue.sh; the notes of one that needs the customer start "Needs you:". auto-build.py imports load() and current().
 
 Python 3.8 or later, standard library only.
 """
@@ -23,7 +23,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-STAGES = ["open", "in progress", "blocked", "awaiting test", "done", "dropped"]
+STAGES = ["open", "in progress", "awaiting test", "done", "dropped"]
+# What an older TASKS.md, or another system's own status, may say for a task that
+# needs the customer. It is read as open, never kept (Needing the Customer in SKILL.md).
+STUCK = "blocked"
+NEEDS = "needs you:"
 LIST_SECONDS = 60
 
 
@@ -49,17 +53,18 @@ def setting(root):
     if not isinstance(statuses, dict):
         raise TaskListError('.steel-thread/config.json: "tasks.statuses" must map each status to a stage.')
     for name, stage in statuses.items():
-        if stage not in STAGES:
+        if stage not in STAGES + [STUCK]:
             raise TaskListError('.steel-thread/config.json: "tasks.statuses" maps "%s" to "%s", which isn\'t '
-                                "one of: %s." % (name, stage, ", ".join(STAGES)))
+                                "one of: %s." % (name, stage, ", ".join(STAGES + [STUCK])))
     return tasks
 
 
 def load(root):
     """The milestones in order: dicts of name, finished, and tasks.
 
-    Each task is a dict of id, title, priority, status, and notes. Its status
-    starts with one of STAGES; one from TASKS.md may carry a date.
+    Each task is a dict of id, title, priority, status, notes, and needs. Its
+    status starts with one of STAGES; one from TASKS.md may carry a date. needs
+    is what an open or in-progress task can't go on without, or "".
     """
     root = Path(root)
     tasks = setting(root)
@@ -80,6 +85,29 @@ def unfinished(task):
     return not task["status"].startswith(("done", "dropped"))
 
 
+def one_line(value):
+    return " ".join(str(value or "").split())
+
+
+def stage_and_needs(stage, notes):
+    """The stage to go by, and what the task needs from the customer, or ""."""
+    # Formatting before the words, such as bold or a bullet, doesn't hide them.
+    lines = [line.strip().lstrip("*_- ") for line in str(notes or "").splitlines()]
+    marked = [i for i, line in enumerate(lines) if line.lower().startswith(NEEDS)]
+    said = one_line(" ".join(lines[i][len(NEEDS):].lstrip("*_ ") for i in marked))
+    if marked and not said:  # the question is under the words
+        for line in lines[marked[0] + 1:]:
+            if line.lower().startswith("agent:"):
+                break
+            said = one_line(said + " " + line)
+    unsaid = "an answer; its notes don't say which"
+    if stage.startswith(STUCK):
+        return "open", said or one_line(notes) or unsaid
+    if stage.startswith(("open", "in progress")) and marked:
+        return stage, said or unsaid
+    return stage, ""
+
+
 # ------------------------------------------------------------------ TASKS.md
 
 def split_row(line):
@@ -95,29 +123,25 @@ def from_markdown(text):
             milestones.append({"name": line[3:].strip(), "finished": "✓" in line, "tasks": []})
         elif milestones and re.match(r"^\|\s*T-\d+\s*\|", line):
             cells = split_row(line) + [""] * 4
+            notes = "|".join(split_row(line)[4:])
+            stage, needs = stage_and_needs(cells[3].lower(), notes)
             milestones[-1]["tasks"].append({
                 "id": cells[0], "title": cells[1], "priority": cells[2],
-                "status": cells[3].lower(), "notes": "|".join(split_row(line)[4:])})
+                "status": stage, "notes": notes, "needs": needs})
     return milestones
 
 
 # ------------------------------------------------------------- another system
 
-def one_line(value):
-    return " ".join(str(value or "").split())
-
-
-def next_step_or_all(notes, stage):
+def next_step_or_all(notes):
     """The part of a task's notes the scripts and a new session need.
 
     The rest is written for the customer (Writing Notes for the Customer in
-    SKILL.md), so its words mustn't be read as a step. A blocked task's say what
-    the customer has to decide, so they are kept whole.
+    SKILL.md), so its words mustn't be read as a step.
     """
-    if stage != "blocked":
-        for line in reversed(str(notes or "").splitlines()):
-            if line.strip().lower().startswith("agent:"):
-                return one_line(line.strip()[len("agent:"):])
+    for line in reversed(str(notes or "").splitlines()):
+        if line.strip().lower().startswith("agent:"):
+            return one_line(line.strip()[len("agent:"):])
     return one_line(notes)
 
 
@@ -129,7 +153,7 @@ def stage_of(task, statuses):
     for key in (one_line(task.get("statusId")), named):
         if key and stage is None:
             stage = by_name.get(key.lower())
-    if stage is None and named.lower() in STAGES:
+    if stage is None and named.lower() in STAGES + [STUCK]:
         stage = named.lower()
     if task.get("closed") is True:
         return "dropped" if stage == "dropped" else "done"
@@ -175,9 +199,9 @@ def from_command(root, tasks):
             if t["id"] in seen:
                 raise TaskListError("The task list command printed %s twice." % t["id"])
             seen.add(t["id"])
-            stage = stage_of(t, tasks.get("statuses", {}))
+            stage, needs = stage_and_needs(stage_of(t, tasks.get("statuses", {})), t.get("notes"))
             rows.append({"id": t["id"], "title": one_line(t["title"]), "priority": "",
-                         "status": stage, "notes": next_step_or_all(t.get("notes"), stage)})
+                         "status": stage, "notes": next_step_or_all(t.get("notes")), "needs": needs})
         # Nothing marks a milestone finished here; it has work left or it doesn't.
         milestones.append({"name": one_line(m.get("name")) or "(no milestone)",
                            "finished": not any(unfinished(t) for t in rows),
@@ -203,12 +227,16 @@ def main():
         for m in milestones:
             for t in m["tasks"]:
                 if not m["finished"] and unfinished(t):
+                    if t["needs"]:
+                        t = dict(t, notes="Needs you: " + t["needs"])
                     print("\x1f".join(t[k].replace("\t", " ")
                                       for k in ("id", "title", "priority", "status", "notes")))
         return
 
     def show(t):
-        print("  %s  %s: %s%s" % (t["id"], t["status"], t["title"], " — " + t["notes"] if t["notes"] else ""))
+        status = t["status"] + (", needs the customer" if t["needs"] else "")
+        text = t["needs"] or t["notes"]
+        print("  %s  %s: %s%s" % (t["id"], status, t["title"], " — " + text if text else ""))
 
     if args.in_progress:
         for m in milestones:

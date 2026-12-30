@@ -19,7 +19,7 @@ Check, and fix what you can:
 2. **The config exists:** `.steel-thread/config.json` (Config, below). If it doesn't, write it now, as st-dev-setup's Configure Auto-build step says.
 3. **The working tree is clean.** Uncommitted changes belong to work in flight; ask the customer what to do with them. Auto-build refuses to start without a clean tree.
 
-Then show the plan: run the script with `--plan`, and tell the customer in two or three lines which tasks it will work, in order, what step each is at, which are blocked, and which wait for them to close an intake or prototype. If many are waiting, offer to go through those first, with the st-intake skill: a run can't work them.
+Then show the plan: run the script with `--plan`, and tell the customer in two or three lines which tasks it will work, in order, what step each is at, which need an answer from them, and which wait for them to close an intake or prototype. If many are waiting, offer to go through those first, with the st-intake skill: a run can't work them.
 
 Start the run from the customer's terminal, not from inside this session: it runs for hours, and the agent's own command timeout would cut it short. The script is in this skill's folder, in whichever agent folder this project uses:
 
@@ -88,14 +88,14 @@ How each agent is run:
 
 The script and a by-hand run choose the same way, from files alone.
 
-**The task.** In the current milestone of the task list (in TASKS.md, the first heading without ✓; in another system, the first with an unfinished task), the first `in progress` task, or else the first `open` one. Skip `blocked`, `awaiting test`, `done`, and `dropped`. Finish a task, to `done` or `awaiting test`, before starting the next; a task that becomes `blocked` is left for the customer, and the next task starts. The task's status is the only test of blocked: a customer who unblocks a task there has unblocked it.
+**The task.** In the current milestone of the task list (in TASKS.md, the first heading without ✓; in another system, the first with an unfinished task), the first `in progress` task, or else the first `open` one. Skip `awaiting test`, `done`, and `dropped`, and any task that needs the customer: its Notes say `Needs you:`, or an older list still has it `blocked`. Finish a task, to `done` or `awaiting test`, before starting the next; a task that comes to need the customer is left for them, keeping its status, and the next task starts. Nothing else tests that: once the mark is gone, the task is worked again.
 
 Skip a task, too, while it waits for the customer to close something. It has no design yet, and either:
 
 - **its intake is Open:** its `intake.md` isn't `status: Closed`, or it has a `notes.md` with no `intake.md` and no spec; or
 - **its prototype is waiting:** the README has an Answer and says `status: Open`.
 
-It stays `open`, neither `in progress` nor `blocked`. Closing the file is all the customer has to do; the next run picks the task up. The plan and the report list these tasks.
+It stays `open`, not `in progress`. Closing the file is all the customer has to do; the next run picks the task up. The plan and the report list these tasks.
 
 **The step,** from the task's Notes and its work entry, `docs/work/T-NNN-*/`. The first row that matches:
 
@@ -126,11 +126,11 @@ The prompt names the step and the task. Nobody is watching this session, and nob
 
 ### Each step
 
-**Before a `build`, `review`, or `finish` step,** check the work entry for a `bugs.md`. If it has unticked items, this step is to sort and fix those instead, as Bugs from the Customer in the st-verify skill says. When none is left, set Notes to `Bugs fixed; review next`, and end; the review is the next session's. An item only the customer can settle blocks the task, like any other question.
+**Before a `build`, `review`, or `finish` step,** check the work entry for a `bugs.md`. If it has unticked items, this step is to sort and fix those instead, as Bugs from the Customer in the st-verify skill says. When none is left, set Notes to `Bugs fixed; review next`, and end; the review is the next session's. An item only the customer can settle is asked like any other question, below.
 
 - **assess:** size the task by Rigor Levels in development.md. Trivial: make the change as Trivial Changes says, commit it, and mark the task done with the st-tasks skill. No change users would notice: write `No spec: <why>` in Notes and end. A new feature or a fuzzy idea with no intake, by development.md's Intake step: draft the intake as Without the customer in the st-intake skill says, set Notes to `Intake open; waiting for the customer to close it`, and end. Never close it. Otherwise write the spec, as `spec` below.
 - **spec:** st-spec, with its review. When it is Approved, set Notes to `Spec approved; design next`. If it needs a prototype, leave the spec Draft, write the prototype's README with its Question, set Notes to `Spec drafted; prototype next`, and end. Split tasks, new CONTEXT.md terms, and DECISIONS.md entries the spec proposes are queued (below); spec the part that keeps this task's ID.
-- **prototype:** build it as development.md's Prototype step says, and write its Answer. If it is a technical one, close it, and set Notes to `Prototype closed; spec next`. If it is the customer's to close, leave it Open, and set Notes to `Prototype ready for the customer to try; spec next once they close it`, with the file to open. Leave the task `open`: a prototype waiting for the customer is not a block. Then end.
+- **prototype:** build it as development.md's Prototype step says, and write its Answer. If it is a technical one, close it, and set Notes to `Prototype closed; spec next`. If it is the customer's to close, leave it Open, and set Notes to `Prototype ready for the customer to try; spec next once they close it`, with the file to open. Leave the task `open`, with no `Needs you:`: the prototype's own status says that it waits. Then end.
 - **design:** st-design, with its review passes. At Complex rigor, its frontmatter's `slices:` field gives the number of slices §12 lays out.
 - **slice:** st-slice, with its review.
 - **build:** st-verify's Each slice, for one slice, or for the whole design if it has no slicing plan. After the last one, set Notes to `Code done; review next`.
@@ -142,7 +142,7 @@ The prompt names the step and the task. Nobody is watching this session, and nob
 
 Settle it by what the question is:
 
-- **Critical input or a high-judgment decision** (Who Decides in development.md), a finding `.steel-thread/framework/reviews.md` sends to the customer, a spec mismatch users would notice, or an action the permissions refused: block the task. Mark the question in the document it belongs to, `[NEEDS DECISION: <question>]`, and add a `Blocked:` line, as st-spec-all does. Finish everything that doesn't depend on it. Block the task with the st-tasks skill, with the question and your recommendation in Notes, in terms of what changes for the customer and their users. Commit, and end.
+- **Critical input or a high-judgment decision** (Who Decides in development.md), a finding `.steel-thread/framework/reviews.md` sends to the customer, a spec mismatch users would notice, or an action the permissions refused: ask the customer, and leave the task for them. Mark the question in the document it belongs to, `[NEEDS DECISION: <question>]`, and add a `Blocked:` line, as st-spec-all does. Finish everything that doesn't depend on it. Mark the task as needing the customer with the st-tasks skill, with the question and your recommendation in Notes after `Needs you:`, in terms of what changes for the customer and their users. Commit, and end.
 - **An approval of something you propose:** a DECISIONS.md entry, a CONTEXT.md term, a PRD.md change, a BACKLOG.md row, a new task, or a split: queue it for the customer (Pending Approvals, below) and keep going. None of these change the code, so the work doesn't wait for them.
 - **Something to tell the customer,** such as a new pattern or a decision you made: put it in the commit message and your `AUTO-BUILD:` line.
 

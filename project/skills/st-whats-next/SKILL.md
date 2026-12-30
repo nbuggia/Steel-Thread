@@ -23,7 +23,7 @@ Then find the first row that matches. A skipped objective counts as done, unless
 | TASKS.md has no milestones | Setup: plan milestones and first tasks |
 | The customer says the direction has changed | Reframe |
 | The current task's code is finished, and it has a work entry | Finish the task |
-| Tasks in the current milestone are blocked on the customer | Answer the blocked questions |
+| Tasks in the current milestone need an answer from the customer | Answer the open questions |
 | The current task's intake is Open, or its prototype has an Answer and is Open | Close the intake or prototype |
 | `docs/pending-approvals.md` exists, or an unfinished task's Notes say `Proposals waiting` | Settle pending approvals |
 | Tasks await a test pass, and either the current milestone has no other open work, three or more are waiting, or one has waited a week | Run the test pass |
@@ -105,8 +105,8 @@ This is the moment the customer would otherwise spend reconstructing where they 
 Default to the current task, as the st-tasks skill defines it: the first task in the current milestone that is in progress, or else open. Recommend something else only when it is clearly better, and say why in one sentence:
 
 - **Work is half done** — finishing it beats starting something new
-- **A blocker can be cleared now** — if a decision would unblock a task and the objective or existing decisions already point to the answer, propose making it
-- **Something higher priority is unblocked** — a high task further down that is now workable
+- **A question can be settled now** — if a task needs the customer to decide something and the objective or existing decisions already point to the answer, propose making it
+- **Something higher priority can go on again** — a high task further down that is now workable
 - **The task list has stopped making sense** — if it is long, tangled, or drifting from the objective, recommend stepping back to reprioritize instead
 
 ### Present it
@@ -127,11 +127,11 @@ The next step must be concrete and small enough to start immediately — a speci
 
 A task's code is finished. Say so in one line, "T-014's code is done, so the next step is finishing it — applying its design's Lasting Changes to the docs," and use the st-verify skill: it validates the code and reviews the diff first if that hasn't happened yet. Then come back to Choose the next step.
 
-## Answer the blocked questions
+## Answer the open questions
 
-Tasks are waiting on the customer, often parked by an st-auto-build run. For each blocked task in the current milestone, read its Notes and open its work entry's documents by path for their `[NEEDS DECISION]` markers and `Blocked:` lines. Resolve them all in one st-elevate session, grouped by task, each with your recommendation, asking first the questions whose answers settle the most. Put each one in terms of what changes for the customer and their users.
+Tasks are waiting on the customer, often parked by an st-auto-build run. For each task in the current milestone whose Notes say `Needs you:`, or whose status is still `blocked` or one mapped to it, read its Notes and open its work entry's documents by path for their `[NEEDS DECISION]` markers and `Blocked:` lines. Resolve them all in one st-elevate session, grouped by task, each with your recommendation, asking first the questions whose answers settle the most. Put each one in terms of what changes for the customer and their users.
 
-Move each answer into its document, with a `Why:` line, remove the marker, and unblock the task with the st-tasks skill. Commit it all. Then come back to Choose the next step, or offer another st-auto-build run if the customer uses it.
+Move each answer into its document, with a `Why:` line, remove the marker, and take out the task's mark with the st-tasks skill, as Mark a task as needing the customer there says. Commit it all. Then come back to Choose the next step, or offer another st-auto-build run if the customer uses it.
 
 ## Close the intake or prototype
 

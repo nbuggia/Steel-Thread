@@ -33,7 +33,7 @@ Run this silently.
 
 1. **Read docs/CONTEXT.md.** When a tenet settles a question, apply it and name the tenet instead of asking.
 2. **Find the work in flight:** the `in progress` tasks in the task list, with their Notes, and `git status` for uncommitted changes. If `.steel-thread/config.json` has a `tasks` setting, run `python3 <skills folder>/st-tasks/scripts/task_list.py --in-progress`; otherwise read them in docs/TASKS.md, and nothing else of it. Don't read the git log.
-3. **If something is in flight, open with one line about it,** then answer what the customer said: "T-012 is mid-slice 2 — the crop lookup — with uncommitted changes in `src/lookup.rs`. Pick up there?" If nothing is, say nothing about it.
+3. **If something is in flight, open with one line about it,** then answer what the customer said: "T-012 is mid-slice 2 — the crop lookup — with uncommitted changes in `src/lookup.rs`. Pick up there?" If it needs the customer, say what for instead: its Notes say so after `Needs you:`. If nothing is in flight, say nothing about it.
 
 Uncommitted changes belong to the work in flight. Don't mix them into unrelated work or commit them with it; ask first.
 

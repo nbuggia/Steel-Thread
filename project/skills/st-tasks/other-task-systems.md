@@ -24,7 +24,7 @@ Steel Thread depends on no particular system. The system brings its own instruct
 | `list` | The command that prints the tasks (List Format), run with the shell from the project root |
 | `statuses` | Which of Steel Thread's statuses each of the system's stands for, by name or ID. Leave out any that already have the same name. |
 
-It is the customer's file, so add or change the setting with their approval. A status the setting doesn't map stops the scripts with its name; ask the customer what it means, and add it.
+It is the customer's file, so add or change the setting with their approval. A status the setting doesn't map stops the scripts with its name; ask the customer what it means, and add it. If the system has a status of its own for tasks that are stuck, map it to `blocked`: the scripts read such a task as `open` and needing the customer. Never set it yourself.
 
 ## List Format
 
@@ -50,7 +50,7 @@ The command prints one JSON object on standard output, and exits 0:
 - `title` is required.
 - `status` is the system's own name for it, and `statusId` its ID, if it has one. Mapping by ID survives a rename. A task with no status is `open`.
 - `closed` is `true` for a finished task, whatever its status. Leave it out if the system has no such thing.
-- `notes` is the text Steel Thread keeps on the task, Notes in SKILL.md. Print the field you write Notes to, with its line breaks: the scripts read the next step from the line that starts `Agent:`, or from all of it when there is none. For a blocked task they show all of it.
+- `notes` is the text Steel Thread keeps on the task, Notes in SKILL.md. Print the field you write Notes to, with its line breaks: the scripts read the next step from the line that starts `Agent:`, or from all of it when there is none, and what the customer has to answer from the line that starts `Needs you:`.
 - Other keys are ignored.
 
 If the system's own command prints something else, write a small script in the project that converts it, and name that in `list`.
@@ -62,7 +62,7 @@ If the system's own command prints something else, write a small script in the p
 - **Finish a task** by setting its done status, if there is one, and closing it, if the system closes tasks. **Drop a task** by closing it, and say why where the system lets you.
 - **The current milestone** is the first with an unfinished task. A milestone is finished when every task in it is; there is nothing to mark.
 - **Write Notes for the customer,** as SKILL.md says, with the next step last, on the `Agent:` line. Keep them in one field. When the step changes, replace that line, and the rest where it is no longer true. If that field also holds the customer's own text, use another, or ask.
-- **Asking the customer:** when a skill says to block a task with a question, leaves a prototype for the customer to close, or queues a proposal for their approval, also ask it on the task, if the system has comments: one question in each comment, with your recommendation, so the customer can answer each on its own. If the system can keep a comment marked until it is answered, such as by pinning it, do that for questions and proposals, and never for an update. Before resuming a blocked task, read the replies.
+- **Asking the customer:** when a skill says to mark a task as needing the customer, leaves a prototype for the customer to close, or queues a proposal for their approval, also ask it on the task, if the system has comments: one question in each comment, with your recommendation, so the customer can answer each on its own. If the system can keep a comment marked until it is answered, such as by pinning it, do that for questions and proposals, and never for an update. Before resuming a task that needs the customer, read the replies.
 - **Leave the customer's own** labels, comments, and order alone.
 - **Never fall back to TASKS.md.** If the system can't be reached, tell the customer.
 - **Commits:** where a skill says to commit TASKS.md, commit the system's file if it is in this repository. Otherwise there is nothing to commit for it.

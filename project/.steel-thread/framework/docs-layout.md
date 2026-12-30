@@ -115,7 +115,7 @@ What each state means:
 - **Approved** — it passed its review and has no open `[NEEDS DECISION]` markers, so the next step can start from it. You set it.
 - **Pending** — the slice has not started.
 - **Done** — the slice is finished.
-- **Blocked** — the document or slice cannot proceed without the customer: a high-judgment decision or critical input. Say why on the next line, starting `Blocked:`.
+- **Blocked** — the document or slice cannot proceed without the customer: a high-judgment decision or critical input. Say why on the next line, starting `Blocked:`. A task has no such status: it keeps its own, and its Notes say `Needs you:` (Needing the Customer in the st-tasks skill).
 
 Rules:
 
