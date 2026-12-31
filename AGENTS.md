@@ -51,7 +51,7 @@ project/                   ← the product: what lands in a user's project
                                 scripts/task_list.py reads either for the other scripts
     st-dev-setup/SKILL.md     ← installed; tailors the development process to a project's stack
     st-update/SKILL.md        ← installed; merges a new version into customized files
-    st-intake/                ← installed; shapes a raw idea into a brief the customer closes before its spec,
+    st-intake/                ← installed; shapes a raw idea into a brief the customer settles before its spec,
                                 process in SKILL.md, format in intake-template.md
     st-spec/                  ← installed; a task's behavior delta, process in SKILL.md, format in spec-template.md
     st-spec-all/              ← installed; specs (and prototypes) for every unfinished task in one run;

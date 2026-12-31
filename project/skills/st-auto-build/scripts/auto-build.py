@@ -104,31 +104,35 @@ def answered(readme):
     return False
 
 
+# A document the customer has settled. "closed" is the older word for it.
+COMPLETE = ("complete", "closed")
+
+
 def prototype_state(folder):
-    """"none"; "open", still to build or answer; "waiting", answered but not
-    closed, so the customer has to try it; or "closed". A README with no status:
-    line, from before prototypes had one, is closed once it has an Answer."""
+    """"none"; "draft", still to build or answer; "waiting", answered but not
+    complete, so the customer has to try it; or "complete". A README with no
+    status: line, from before prototypes had one, is complete once it has an Answer."""
     if not folder.is_dir():
         return "none"
     readme = folder / "README.md"
     if not readme.is_file():
-        return "open"
+        return "draft"
     status = doc_status(readme)
-    if status == "closed":
-        return "closed"
+    if status in COMPLETE:
+        return "complete"
     if not answered(readme):
-        return "open"
-    return "closed" if status == "unknown" else "waiting"
+        return "draft"
+    return "complete" if status == "unknown" else "waiting"
 
 
 def intake_state(folder):
-    """"none", "open", or "closed". Anything but Closed is open: only the customer
-    closes one. A notes.md with no spec is an intake from an older version."""
+    """"none", "draft", or "complete". Anything but Complete is a draft: only the
+    customer settles one. A notes.md with no spec is an intake from an older version."""
     status = doc_status(folder / "intake.md")
     if status == "none":
         old = (folder / "notes.md").is_file() and not (folder / "spec.md").is_file()
-        return "open" if old else "none"
-    return "closed" if status == "closed" else "open"
+        return "draft" if old else "none"
+    return "complete" if status in COMPLETE else "draft"
 
 
 def slice_counts(path):
@@ -178,14 +182,24 @@ def task_state(root, task):
 
 
 def waiting_on(s):
-    """What the customer has to close before this task can go on, or None."""
-    if s["design"] != "none":
+    """What a task in Planning waits for from the customer, or None when a run may
+    work it. Only the status holds a task back: In progress is the customer's yes,
+    whatever its documents say. In Planning a run does two things: assess a task
+    nobody has looked at, and build a prototype that was asked for."""
+    if not s["status"].startswith("planning"):
         return None
-    if s["intake"] == "open":
-        return "its intake is open"
+    if s["design"] == "none" and s["intake"] == "draft":
+        return "its intake is ready to go through"
     if s["prototype"] == "waiting":
         return "its prototype is ready to try"
-    return None
+    if next_step(s) == "prototype":
+        return None
+    # An assessed task that is still in Planning was put back by the customer.
+    assessed = re.search(r"\bassessed:", s["notes"].lower())
+    if (next_step(s) == "assess" and not assessed
+            and s["intake"] == "none" and s["prototype"] == "none"):
+        return None
+    return "move it to In progress to let agents build it"
 
 
 def next_step(s):
@@ -203,7 +217,7 @@ def next_step(s):
         return "build"
     if s["design"] != "none":
         return "design"
-    if s["prototype"] == "open":
+    if s["prototype"] == "draft":
         return "prototype"
     if s["spec"] == "approved":
         return "design"
@@ -221,21 +235,26 @@ def finished(status):
 
 
 def workable(status):
-    return status.startswith("open") or status.startswith("in progress")
+    return status.startswith(("planning", "in progress"))
 
 
 def pick_task(root, rows):
-    """The first in-progress task, else the first open one, skipping any that
-    waits for the customer to close its intake or prototype."""
-    for prefix in ("in progress", "open"):
+    """The first in-progress task, else the first in Planning that a run may work
+    (waiting_on), skipping any that needs the customer."""
+    for prefix in ("in progress", "planning"):
         for t in rows:
-            if t["status"].startswith(prefix) and not waiting_on(task_state(root, t)):
+            if (t["status"].startswith(prefix) and not t["needs"]
+                    and not waiting_on(task_state(root, t))):
                 return t
     return None
 
 
+def unchanged(before, after):
+    return all(before[k] == after[k] for k in ("status", "notes", "needs"))
+
+
 def fingerprint(s):
-    keys = ("status", "notes", "spec", "design", "plan", "pending", "intake", "prototype")
+    keys = ("status", "notes", "needs", "spec", "design", "plan", "pending", "intake", "prototype")
     return tuple(s[k] for k in keys)
 
 
@@ -409,12 +428,12 @@ def plan_lines(root, rows):
         if workable(t["status"]):
             s = task_state(root, t)
             waits = waiting_on(s)
-            if waits:
+            if t["needs"]:
+                lines.append("  %s  %-9s %s: %s" % (t["id"], "needs you", t["title"], t["needs"]))
+            elif waits:
                 lines.append("  %s  %-9s %s: %s" % (t["id"], "waiting", t["title"], waits))
             else:
                 lines.append("  %s  %-9s %s" % (t["id"], next_step(s), t["title"]))
-        elif t["status"].startswith("blocked"):
-            lines.append("  %s  %-9s %s: %s" % (t["id"], "blocked", t["title"], t["notes"]))
     return lines
 
 
@@ -436,21 +455,21 @@ def report(root, milestone, results, deploys, reason, log_dir):
     if now:
         rows = now["tasks"]
         states = [(t, task_state(root, t)) for t in rows if workable(t["status"])]
-        in_flight = [t for t, s in states if not waiting_on(s)]
-        waiting = [(t, waiting_on(s)) for t, s in states if waiting_on(s)]
-        blocked = [t for t in rows if t["status"].startswith("blocked")]
+        in_flight = [t for t, s in states if not waiting_on(s) and not t["needs"]]
+        waiting = [(t, waiting_on(s)) for t, s in states if waiting_on(s) and not t["needs"]]
+        needs = [t for t, s in states if t["needs"]]
         if in_flight:
             print("\nStill to do:")
             for t in in_flight:
                 print("  %s %s: %s next" % (t["id"], t["title"], next_step(task_state(root, t))))
         if waiting:
-            print("\nWaiting for you to close (st-whats-next will walk you through them):")
+            print("\nIn Planning, waiting for you (st-whats-next will walk you through them):")
             for t, waits in waiting:
                 print("  %s %s: %s" % (t["id"], t["title"], waits))
-        if blocked:
-            print("\nWaiting on you (st-whats-next will walk you through them):")
-            for t in blocked:
-                print("  %s %s: %s" % (t["id"], t["title"], t["notes"]))
+        if needs:
+            print("\nWaiting for your answer (st-whats-next will walk you through them):")
+            for t in needs:
+                print("  %s %s: %s" % (t["id"], t["title"], t["needs"]))
         # Pending Approvals in SKILL.md: a task system with comments holds them there.
         asking = [t for t in rows if task_list.unfinished(t)
                   and "proposals waiting" in t["notes"].lower()]
@@ -622,7 +641,7 @@ def main():
                 raise Stop("%s is no longer in the task list. Log: %s" % (task["id"], log_path))
             status = after["status"]
             # A task kept outside the repository can move with nothing to commit.
-            if head(root) == before and (status, after["notes"]) == (task["status"], task["notes"]):
+            if head(root) == before and unchanged(task, after):
                 raise Stop("The %s step for %s made no commit. Log: %s" % (step, task["id"], log_path))
             push(root, config)
 
@@ -636,8 +655,8 @@ def main():
                     print("  deployed %s at %s" % (task["id"], commit), flush=True)
                 if args.max_tasks is not None and tasks_finished >= args.max_tasks:
                     raise Stop("--max-tasks reached")
-            elif status.startswith("blocked"):
-                print("  %s is blocked; moving on: %s" % (task["id"], after["notes"]), flush=True)
+            elif after["needs"]:
+                print("  %s needs an answer from you; moving on: %s" % (task["id"], after["needs"]), flush=True)
             else:
                 waits = waiting_on(task_state(root, after))
                 if waits:

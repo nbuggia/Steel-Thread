@@ -79,9 +79,9 @@ Two optional files in a work entry hold what the customer said, before the spec 
 
 **`intake.md` holds an idea while it is shaped, before its spec.** Its Brief is the idea as it stands now, and its Notes are the raw thinking behind it. When the customer shares ideas for a task with no Approved spec, write them there instead of leaving them in the conversation. The st-intake skill owns its format and runs the conversation. Its Notes are separate from the task's Notes in the task list.
 
-- **The spec starts only once the customer has closed it.**
+- **The spec starts only once the customer has settled it.**
 - **It is input to the spec, never a substitute for one.** No design or code starts from it.
-- **A `notes.md`** is an intake from an older version of Steel Thread that hasn't been shaped yet. With no spec, treat it as an Open intake; st-intake moves it into an `intake.md`.
+- **A `notes.md`** is an intake from an older version of Steel Thread that hasn't been shaped yet. With no spec, treat it as a Draft intake; st-intake moves it into an `intake.md`.
 - **Once the spec is Approved, the spec wins** wherever the two differ, and the intake is history. A later change of mind goes in the spec.
 
 **`bugs.md` holds what the customer finds using a task's build, until the task is done.** One checkbox per item, with its outcome added after an arrow:
@@ -99,27 +99,28 @@ Two optional files in a work entry hold what the customer said, before the spec 
 
 ## Document States
 
-An intake, spec, tech design, or slicing plan records its state on a `status:` line in its frontmatter, and a prototype in its `README.md`'s. `bugs.md` has no status. A prototype with no `status:` line is from an older version of Steel Thread: it is Closed if its Answer is filled in, and Open if not.
+An intake, spec, tech design, or slicing plan records its state on a `status:` line in its frontmatter, and a prototype in its `README.md`'s. `bugs.md` has no status. A prototype with no `status:` line is from an older version of Steel Thread: it is Complete if its Answer is filled in, and Draft if not. Older documents say `Open` for Draft and `Closed` for Complete; the scripts read both.
+
+**Open and closed are words for tasks, never for documents.** An open task can still be worked on, in whatever status it has; a closed one is `done` or `dropped`, and nothing more happens to it.
 
 | Document | States |
 | --- | --- |
-| Intake, prototype | Open → Closed |
+| Intake, prototype | Draft → Complete |
 | Spec, tech design, slicing plan | Draft → Approved, or Blocked |
 | Slice, inside a slicing plan | Pending → Done, or Blocked |
 
 What each state means:
 
-- **Open** — still being shaped or built. An intake waits for the customer; so does a prototype once its Answer is written.
-- **Closed** — settled, so the spec can start from it. The customer closes an intake, and a prototype of how something looks, feels, or behaves, by telling you or by editing the line. You close a technical prototype.
-- **Draft** — being written. Nothing downstream may rely on it.
+- **Draft** — being written, shaped, or built. Nothing downstream may rely on it. An intake waits for the customer; so does a prototype once its Answer is written.
+- **Complete** — settled, so the spec can start from it. The customer settles an intake, and a prototype of how something looks, feels, or behaves, by telling you or by moving the task to `in progress`; you then set the line. You settle a technical prototype. The line only describes the document: whether agents may build the task is its status (Moving a Task in the st-tasks skill).
 - **Approved** — it passed its review and has no open `[NEEDS DECISION]` markers, so the next step can start from it. You set it.
 - **Pending** — the slice has not started.
 - **Done** — the slice is finished.
-- **Blocked** — the document or slice cannot proceed without the customer: a high-judgment decision or critical input. Say why on the next line, starting `Blocked:`.
+- **Blocked** — the document or slice cannot proceed without the customer: a high-judgment decision or critical input. Say why on the next line, starting `Blocked:`. A task has no such status: it keeps its own, and its Notes say `Needs you:` (Needing the Customer in the st-tasks skill).
 
 Rules:
 
-- **A step starts only from a settled document.** A spec is written from a Closed intake and Closed prototypes, if the task has them, a tech design from an Approved spec, and a slicing plan from an Approved design. A prototype the spec itself called for is the exception: it runs while the spec is still Draft, and the spec is Approved only after it closes.
+- **A step starts only from a settled document.** A spec is written from a Complete intake and Complete prototypes, if the task has them, a tech design from an Approved spec, and a slicing plan from an Approved design. A prototype the spec itself called for is the exception: it runs while the spec is still Draft, and the spec is Approved only after it is Complete.
 - **Going back is allowed, and must be said out loud.** If a later step shows an Approved document is wrong, revise it, set it back to Draft, tell the customer why, and block only the work that depends on the part that changed.
 - **A task's documents finish together, when the task is done.** There is no Done state for a document: finishing the task applies the design's Lasting Changes, and the folder stays behind as history.
 

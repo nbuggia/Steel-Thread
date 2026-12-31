@@ -1,13 +1,13 @@
 ---
 name: [idea name]
 task: T-NNN
-status: Open / Closed
+status: Draft / Complete
 last updated: YYYY-MM-DD
 ---
 
 # Intake: \[Idea Name\]
 
-\[Open — still being shaped. Closed — the customer has said the idea is settled, so the spec can start. Only the customer closes it: they tell you to, or change the status line themselves.\]
+\[Draft — still being shaped. Complete — the customer has said the idea is settled, or moved the task to In progress, so the spec can start.\]
 
 ## Brief
 
