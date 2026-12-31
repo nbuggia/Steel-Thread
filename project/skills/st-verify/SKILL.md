@@ -1,6 +1,6 @@
 ---
 name: st-verify
-description: The gates around writing a Simple or Complex task's code from its Approved design — tests first, a commit per slice, validation against the spec and design, the diff review — then finishing the task by applying the design's Lasting Changes, and closing it once the customer's test pass succeeds. Use once a task's design is Approved and before writing its code, when resuming work on a slice, when asked to implement a planned change, when a task's code is done but its Lasting Changes aren't applied, or when the customer reports the results of a test pass or bugs they found testing a task.
+description: The gates around writing a Simple or Complex task's code from its Approved design — tests first, a commit per slice, validation against the spec and design, the diff review — then finishing the task by applying the design's Lasting Changes, and marking it done once the customer's test pass succeeds. Use once a task's design is Approved and before writing its code, when resuming work on a slice, when asked to implement a planned change, when a task's code is done but its Lasting Changes aren't applied, or when the customer reports the results of a test pass or bugs they found testing a task.
 ---
 
 This is the Tests and Code step and the Finish step of `.steel-thread/framework/development.md`. A Trivial change doesn't use this skill; follow Trivial Changes there. Start only from an Approved design, or an Approved slicing plan at Complex rigor.
@@ -40,10 +40,10 @@ This is development.md's Finish step. **Skip when:** the task is Trivial, or has
 
 1. **Apply the Lasting Changes.** Write each row of the design's Lasting Changes into the document it names, describing what was actually built. Create what doesn't exist yet: CONTRACTS.md from st-dev-setup's `contracts-template.md`, or the feature's PRD section in the format `.steel-thread/framework/files/prd.md` gives. Nothing else from the planning docs needs saving: the spec's rules already live in the tests and manual tests you just validated, and the evidence is in the commit messages.
 2. **Settle the leftovers.** Take every IDEA, Reviewer Idea, and open DEFER from the task's reviews through Leftovers in `.steel-thread/framework/reviews.md`, and log each outcome.
-3. **Get one approval.** The engineering docs, CONVENTIONS.md included, are yours to update. PRD.md, BACKLOG.md, and DECISIONS.md are the customer's: propose all of this task's changes to them, the backlog ideas from step 2, and any row you'd drop, in one message. If there are none, don't ask. When st-auto-build runs this step unattended, queue them in `docs/pending-approvals.md` as that skill says, and go on.
+3. **Get one approval.** The engineering docs, CONVENTIONS.md included, are yours to update. PRD.md, BACKLOG.md, and DECISIONS.md are the customer's: propose all of this task's changes to them, the backlog ideas from step 2, and any row you'd drop, in one message. If there are none, don't ask. When st-auto-build runs this step unattended, queue them as Pending Approvals in that skill says, and go on.
 4. **Check for links.** Search the project, outside `docs/work/`, `.steel-thread/`, and the agent's skills folder, for `docs/work` and this entry's folder name. Code, tests, lasting documents, and TASKS.md cite a task ID, D-NNN, FM-NNN, or commit instead.
 5. **Queue the checks left for the customer,** if any (see below), in `docs/manual-tests/next-pass.md`, creating it from `next-pass-template.md` in this skill's folder if needed: one section for this task, one line per check.
-6. **Mark the task** with the st-tasks skill: `awaiting test`, with the number of checks in Notes, if step 5 queued any; otherwise `done`, citing the task's last code commit, if the project uses version control, and the D- and FM- IDs the task added. Commit the lasting documents, next-pass.md, and TASKS.md (Commits in development.md).
+6. **Mark the task** with the st-tasks skill: `awaiting test`, with the number of checks in Notes, if step 5 queued any; `awaiting test` too if a proposal queued for the customer has no answer yet, as Pending Approvals in the st-auto-build skill says; otherwise `done`, citing the task's last code commit, if the project uses version control, and the D- and FM- IDs the task added. Commit the lasting documents, next-pass.md, and TASKS.md (Commits in development.md).
 7. **Tell the customer** in a few lines what changed in the lasting documents, each CONVENTIONS.md change among them, what went to BACKLOG.md, any bug tasks step 2 added, any suite you skipped and why, and which checks wait for their test pass. If they object to a CONVENTIONS.md change, propose a task to rework the code with the st-tasks skill. Then use the st-whats-next skill to recommend the next task.
 
 The work entry stays in `docs/work/` as history.
@@ -56,9 +56,10 @@ Run every check you can before the task gets here. A check can wait for the cust
 
 When the customer reports what they ran, or ticks checks in next-pass.md, go through each task section in it:
 
-- **Every check passed,** and the task's `bugs.md` has no unticked item: remove the section, and mark the task `done` with the st-tasks skill, citing its last code commit and the D- and FM- IDs it added.
-- **A check failed:** the task's code has a bug. Remove the checks that passed, set the task to `in progress` with the failure in Notes, and fix it as a bug (Bugs in development.md), sized and reviewed like any other, inside the same task and work entry. Then set the task back to `awaiting test` with today's date; the failed check stays queued for the next pass.
+- **Every check passed,** and the task's `bugs.md` has no unticked item: remove the section, and mark the task `done` with the st-tasks skill, citing its last code commit and the D- and FM- IDs it added. If its Notes say `Proposals waiting`, leave it `awaiting test` until those are settled.
+- **A check failed:** the task's code has a bug. Remove the checks that passed, set the task to `in progress` with the failure in Notes, and fix it as a bug (Bugs in development.md), assessed and reviewed like any other, inside the same task and work entry. Then set the task back to `awaiting test` with today's date; the failed check stays queued for the next pass.
 - **A check wasn't run:** leave it.
+- **They moved the task themselves:** to `done` means it passed, so remove its section. Out of `awaiting test` and back to `in progress` means it isn't right: read their comments and `bugs.md` for what is wrong, and ask on the task if neither says.
 - **They found something no check covers:** add it to the task's `bugs.md`, and settle it as Bugs from the Customer says.
 
 Delete next-pass.md once it has no sections. Commit it with TASKS.md, and say in one line which tasks closed and which reopened.
@@ -69,7 +70,7 @@ What the customer finds using a task's build goes in its work entry's `bugs.md`,
 
 Sort every unticked item before you fix one, since two may share a cause, and tell the customer in a few lines how you sorted them:
 
-- **A bug:** the product doesn't do what the spec or an existing promise says, or is plainly broken. Fix it inside this task, as Bugs in development.md says, sized on its own.
+- **A bug:** the product doesn't do what the spec or an existing promise says, or is plainly broken. Fix it inside this task, as Bugs in development.md says, with its complexity assessed on its own.
 - **A change to what was specced:** the build matches the spec, and the customer now wants something else. If it is small and serves this task's purpose, change the spec's rule first, then the code. Otherwise propose a task for it.
 - **A new idea:** propose it for BACKLOG.md.
 
@@ -80,7 +81,7 @@ Tick an item, and add its outcome after an arrow, only when one of these is true
 - `→ fixed`: a test or a check you ran shows it. If only a person can judge the fix, also queue a check in next-pass.md.
 - `→ T-NNN`: it is now that task.
 - `→ backlog` or `→ not picked`: the customer decided on the idea.
-- `→ proposed`: only in an unattended step, once the task or backlog row is queued in `docs/pending-approvals.md`.
+- `→ proposed`: only in an unattended step, once the task or backlog row is queued as Pending Approvals in the st-auto-build skill says.
 - `→ won't fix: <why>`: the customer agreed.
 
 Commit each fix with its ticked item. When no item is unticked, review the fixes' diff as After the last slice says, unless all of them were Trivial. If the task's Lasting Changes were already applied, correct any the fixes made wrong, then mark the task again as step 6 of Finish the task says. Otherwise carry on from where the task was.

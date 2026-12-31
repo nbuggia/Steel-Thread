@@ -7,7 +7,7 @@ date created: YYYY-MM-DD
 
 # Tech Design: Bug or Feature Name
 
-\[Keep this under \~40 lines. If it needs more, or any Complex trigger in `.steel-thread/framework/development.md` applies, re-size the task and rewrite this from the Complex template.\]
+\[Keep this under \~40 lines. If it needs more, or any Complex trigger in `.steel-thread/framework/development.md` applies, change the task's rigor level and rewrite this from the Complex template.\]
 
 ## Summary
 

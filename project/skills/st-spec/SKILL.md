@@ -1,6 +1,6 @@
 ---
 name: st-spec
-description: Write the spec for one task, saying what changes in the product's behavior for its users and why, never how. Starts from the task's closed intake, rebuilds how the product behaves today, keeps the task to the smallest complete set of use cases, sends the rest to the backlog, and calls for a prototype when one would settle a question. Use when the customer wants to spec a feature, write requirements, plan what goes in a release, or change how a feature behaves.
+description: Write the spec for one task, saying what changes in the product's behavior for its users and why, never how. Starts from the task's completed intake, rebuilds how the product behaves today, keeps the task to the smallest complete set of use cases, sends the rest to the backlog, and calls for a prototype when one would settle a question. Use when the customer wants to spec a feature, write requirements, plan what goes in a release, or change how a feature behaves.
 based-on: Matt Pocock, to-spec (https://github.com/mattpocock/skills); GitHub Spec Kit, spec-template (https://github.com/github/spec-kit); Kiro, feature and bugfix specs (https://kiro.dev/docs/specs/)
 ---
 
@@ -16,9 +16,9 @@ Every spec belongs to one task. Find it in TASKS.md, or propose one with the st-
 
 **Check that the idea is settled** before you write anything new:
 
-- **An `intake.md` that isn't Closed,** or a `notes.md` with no `intake.md` and no spec yet: use the st-intake skill first. If the customer has just told you to write the spec, that closes it. If a Draft spec is already under way, a `notes.md` is just the customer's thinking: read it, and carry on.
-- **A new feature or a fuzzy idea with no intake,** by the Intake step of development.md: use the st-intake skill first. When the customer has already said what matters, that is one short message.
-- **An Open prototype:** finish it, or ask the customer to close it, as the Prototype step says.
+- **An `intake.md` that isn't Complete,** or a `notes.md` with no `intake.md` and no spec yet: use the st-intake skill first. If the customer has just told you to write the spec, or the task is `in progress`, that settles it. If a Draft spec is already under way, a `notes.md` is just the customer's thinking: read it, and carry on.
+- **A new feature or a fuzzy idea with no intake,** by the Intake step of development.md, whose task is in `planning`: use the st-intake skill first. When the customer has already said what matters, that is one short message.
+- **A Draft prototype:** finish it, or ask the customer to settle it, as the Prototype step says. If it has an Answer and the task is `in progress`, the customer has accepted that Answer.
 
 Then start from the intake's Brief. Don't ask again about what the customer settled there. Where it has them, its For and Core Value become the spec's Users, its Not Doing carries over, and each pillar shows up in the rules. Account for every idea of theirs: a rule in the spec, or a line under Deferred or Not Doing. If the work shows the Brief is wrong, take it back to the customer instead of quietly departing from it.
 
@@ -41,13 +41,13 @@ Use cases that wait go in the spec's Deferred section. At close, they become BAC
 While you do, watch for two things:
 
 - **The idea has become several tasks.** Split when a group of use cases and rules can be understood, changed, and tested independently; never split only because it belongs to another platform. Choose the boundaries, tell the customer what you split and why, and propose a task for each part with the st-tasks skill. Each task gets its own spec.
-- **A prototype would answer it faster.** Apply the criteria in the Prototype step of `.steel-thread/framework/development.md`. If they call for one, write a Draft spec with what is settled, put the prototype's questions under Open Questions, and build the prototype in the same work entry. Pick the spec back up when it is Closed.
+- **A prototype would answer it faster.** Apply the criteria in the Prototype step of `.steel-thread/framework/development.md`. If they call for one, write a Draft spec with what is settled, put the prototype's questions under Open Questions, and build the prototype in the same work entry. If the customer has to settle it, set the task back to `planning`. Pick the spec back up when it is Complete.
 
 ## Step 3 — Write it
 
 Fill in the template. Every spec has Summary, Current Behavior, and Behavior; a new feature also has Users, Not Doing, and Use Cases. Include any other section only when it has content, and leave out its heading otherwise.
 
-Size it to the task. Behavior is as long as the change needs, and everything around it stays thin: at Simple rigor a spec is usually 30–60 lines, and at Complex 80–150, most of them in Behavior. If the Summary, Users, and Behavior say the same thing, cut the framing, not the rules.
+Keep it as short as the task allows. Behavior is as long as the change needs, and everything around it stays thin: at Simple rigor a spec is usually 30–60 lines, and at Complex 80–150, most of them in Behavior. If the Summary, Users, and Behavior say the same thing, cut the framing, not the rules.
 
 Then check:
 
@@ -63,7 +63,7 @@ Run an st-crit review unless step 1 classified this as a small change; then go s
 
 Revise the spec for each finding, or record it as an accepted risk, and review the revisions until the verdict is READY, at most three passes, as Passes in `.steel-thread/framework/reviews.md` says. A finding becomes a `[NEEDS DECISION]` marker only when it is a choice the customer has to make, not a reviewer's preference.
 
-A spec with open markers stays Draft and is blocked on them; ask the customer to resolve them together. A spec whose task has an Open prototype stays Draft until it closes. Otherwise, set it to Approved and tell the customer in a few lines: the Summary, the rules that change, and what the review changed. If they want the whole feature's behavior, not just the change, give them the Current Behavior summary with this task's changes applied. Propose a DECISIONS.md entry for each rule that applies to the whole product rather than this feature, such as who the product is not for, the accessibility level, or how long data is kept.
+A spec with open markers stays Draft and is blocked on them; ask the customer to resolve them together. A spec whose task has a Draft prototype stays Draft until that is Complete. Otherwise, set it to Approved and tell the customer in a few lines: the Summary, the rules that change, and what the review changed. If they want the whole feature's behavior, not just the change, give them the Current Behavior summary with this task's changes applied. Propose a DECISIONS.md entry for each rule that applies to the whole product rather than this feature, such as who the product is not for, the accessibility level, or how long data is kept.
 
 Either way, Approved or blocked, commit the spec, its prototype if it has one, and TASKS.md, following Commits in `.steel-thread/framework/development.md`, with a first line like `T-014: Spec first-save filename`. Then, if it is Approved, start the next step, the tech design.
 

@@ -9,7 +9,7 @@ This is the Tech Design step of `.steel-thread/framework/development.md`. This f
 
 ## 1. Rigor Level
 
-The task's rigor level comes from "Rigor Levels" in `.steel-thread/framework/development.md`, which also sets each level's review budget. If the task hasn't been sized yet, size it there now. A Trivial change has no design: implement it directly, following Trivial Changes in development.md.
+The task's rigor level comes from "Rigor Levels" in `.steel-thread/framework/development.md`, which also sets each level's review budget. If the task's complexity hasn't been assessed yet, assess it there now. A Trivial change has no design: implement it directly, following Trivial Changes in development.md.
 
 Write the rigor level into the output file's frontmatter. A Complex design also names the trigger that made it Complex, in its `trigger:` field, and the number of slices §12 lays out, in its `slices:` field, which decides whether it gets a slicing plan.
 
@@ -18,7 +18,7 @@ Write the rigor level into the output file's frontmatter. A Complex design also 
 | Simple | `templates/simple-tech-design-template.md` | `docs/work/T-NNN-<name>/design.md` |
 | Complex | `templates/complex-tech-design-template.md` | `docs/work/T-NNN-<name>/design.md` |
 
-If partway through you find the change needs Complex rigor, re-size it as development.md says, and rewrite `design.md` from the Complex template.
+If partway through you find the change needs Complex rigor, change its level as development.md says, and rewrite `design.md` from the Complex template.
 
 ## 2. Load, audit, and scope
 
