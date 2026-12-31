@@ -1,6 +1,6 @@
 ---
 name: st-verify
-description: The gates around writing a Simple or Complex task's code from its Approved design — tests first, a commit per slice, validation against the spec and design, the diff review — then finishing the task by applying the design's Lasting Changes, and closing it once the customer's test pass succeeds. Use once a task's design is Approved and before writing its code, when resuming work on a slice, when asked to implement a planned change, when a task's code is done but its Lasting Changes aren't applied, or when the customer reports the results of a test pass or bugs they found testing a task.
+description: The gates around writing a Simple or Complex task's code from its Approved design — tests first, a commit per slice, validation against the spec and design, the diff review — then finishing the task by applying the design's Lasting Changes, and marking it done once the customer's test pass succeeds. Use once a task's design is Approved and before writing its code, when resuming work on a slice, when asked to implement a planned change, when a task's code is done but its Lasting Changes aren't applied, or when the customer reports the results of a test pass or bugs they found testing a task.
 ---
 
 This is the Tests and Code step and the Finish step of `.steel-thread/framework/development.md`. A Trivial change doesn't use this skill; follow Trivial Changes there. Start only from an Approved design, or an Approved slicing plan at Complex rigor.
@@ -57,8 +57,9 @@ Run every check you can before the task gets here. A check can wait for the cust
 When the customer reports what they ran, or ticks checks in next-pass.md, go through each task section in it:
 
 - **Every check passed,** and the task's `bugs.md` has no unticked item: remove the section, and mark the task `done` with the st-tasks skill, citing its last code commit and the D- and FM- IDs it added. If its Notes say `Proposals waiting`, leave it `awaiting test` until those are settled.
-- **A check failed:** the task's code has a bug. Remove the checks that passed, set the task to `in progress` with the failure in Notes, and fix it as a bug (Bugs in development.md), sized and reviewed like any other, inside the same task and work entry. Then set the task back to `awaiting test` with today's date; the failed check stays queued for the next pass.
+- **A check failed:** the task's code has a bug. Remove the checks that passed, set the task to `in progress` with the failure in Notes, and fix it as a bug (Bugs in development.md), assessed and reviewed like any other, inside the same task and work entry. Then set the task back to `awaiting test` with today's date; the failed check stays queued for the next pass.
 - **A check wasn't run:** leave it.
+- **They moved the task themselves:** to `done` means it passed, so remove its section. Out of `awaiting test` and back to `in progress` means it isn't right: read their comments and `bugs.md` for what is wrong, and ask on the task if neither says.
 - **They found something no check covers:** add it to the task's `bugs.md`, and settle it as Bugs from the Customer says.
 
 Delete next-pass.md once it has no sections. Commit it with TASKS.md, and say in one line which tasks closed and which reopened.
@@ -69,7 +70,7 @@ What the customer finds using a task's build goes in its work entry's `bugs.md`,
 
 Sort every unticked item before you fix one, since two may share a cause, and tell the customer in a few lines how you sorted them:
 
-- **A bug:** the product doesn't do what the spec or an existing promise says, or is plainly broken. Fix it inside this task, as Bugs in development.md says, sized on its own.
+- **A bug:** the product doesn't do what the spec or an existing promise says, or is plainly broken. Fix it inside this task, as Bugs in development.md says, with its complexity assessed on its own.
 - **A change to what was specced:** the build matches the spec, and the customer now wants something else. If it is small and serves this task's purpose, change the spec's rule first, then the code. Otherwise propose a task for it.
 - **A new idea:** propose it for BACKLOG.md.
 

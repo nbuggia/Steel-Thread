@@ -9,7 +9,7 @@ These never bend. The rest of this manual explains them and covers the judgment 
 1. **Orient before you respond.** Run the Session Start Protocol below before your first reply.
 2. **The customer's files change only with their approval:** PRD.md, CONTEXT.md, TASKS.md, BACKLOG.md, and DECISIONS.md. Marking progress on a task, and adding a bug task that meets the bar in Leftovers in `.steel-thread/framework/reviews.md`, are the exceptions. A task's changes to them can wait for its finish, where the customer approves them together; Who Decides in `.steel-thread/framework/development.md` says which. `docs/engineering/CONVENTIONS.md` is theirs to read and steer, but you keep it: change it and tell them, as its rules say.
 3. **Change the task list only through the st-tasks skill.** Before you first create or edit PRD.md, CONTEXT.md, BACKLOG.md, DECISIONS.md, CONVENTIONS.md, or customizations.md in a session, read its rules in `.steel-thread/framework/files/`.
-4. **Identify the complexity of every code change before you start it.** Read `.steel-thread/framework/development.md`, set the rigor level, and say which criterion decided it.
+4. **Assess the complexity of every code change before you start it.** Read `.steel-thread/framework/development.md`, set the rigor level, and say which criterion decided it.
 5. **Never search** `docs/work/`**.** It is scaffolding. Open an entry only by its path, and never treat a done one as current behavior.
 6. **Every Simple and Complex diff gets an st-crit review before the task is done.**
 7. **Keep state in the files that own it,** as Where State Lives says. The customer can stop at any moment.
@@ -42,6 +42,8 @@ When the customer asks what's next or where things stand, or wants to resume wit
 ## Where State Lives
 
 The customer can close the terminal at any moment, so keep the project's state in the files that own it, as you work: the task list, DECISIONS.md, the work entry, and git. There is no separate session note.
+
+**A task's status says what the customer wants, and the files say what is true.** They can move a task to any status at any time, so check the files before each step, as Check Before You Start in development.md says.
 
 - **Before a stop or a long step,** make sure the task in progress names its very next step in Notes, and commit finished work and Steel Thread's files (Commits in development.md).
 - **Write anything a returning session needs into the document it belongs to:** the spec, the design, or a task's Notes. Ideas for a task with no spec yet go in its work entry's `intake.md`, and bugs the customer finds testing a task go in its `bugs.md` (Intakes and Bug Lists in docs-layout.md). If it fits none of them, it probably doesn't need keeping.

@@ -13,20 +13,22 @@
 #
 # Columns: id, action, status, intake, spec, open, prototype, design, folder, task, notes
 #
-#   intake         "none", "open", or "closed". Anything but status: Closed is open,
-#                  and so is a notes.md, its older form, when there is no spec
+#   intake         "none", "draft", or "complete". Anything but status: Complete, or
+#                  Closed, its older word, is a draft, and so is a notes.md, its older
+#                  form, when there is no spec
 #   spec, design   the status: line of spec.md and design.md, lowercased,
 #                  or "none"
 #   open           how many [NEEDS DECISION markers spec.md still has
-#   prototype      "none", "open" (README.md has no Answer yet), "waiting" (it has
-#                  one, and the customer hasn't closed it), or "closed". With no
-#                  status: line, an Answer means closed
+#   prototype      "none", "draft" (README.md has no Answer yet), "waiting" (it has
+#                  one, and the customer hasn't settled it), or "complete". With no
+#                  status: line, an Answer means complete
 #   action         past-spec   has a design, or is awaiting test: not this skill's
 #                  done        the spec is Approved
 #                  no-spec     Notes start "No spec": judged not to need one
 #                              ("No spec: Trivial, ..." for a Trivial change)
-#                  intake      the customer has to close its intake
-#                  try-prototype  the customer has to try its prototype and close it
+#                  intake      it is in Planning, and the customer has to settle its intake
+#                  try-prototype  it is in Planning, and the customer has to try its
+#                              prototype and settle it
 #                  needs-you   the customer has to answer something else first: Notes
 #                              start "Needs you:", or the spec is Blocked. An older
 #                              list's "blocked" status counts too
@@ -148,19 +150,21 @@ rows | while IFS="$US" read -r id title priority status notes; do
     fi
     intake=$(doc_status "$folder/intake.md")
     case $intake in
-      closed) ;;
-      none) if [ "$spec" = none ] && [ -f "$folder/notes.md" ]; then intake=open; fi ;;
-      *) intake=open ;;
+      complete|closed) intake=complete ;;
+      none) if [ "$spec" = none ] && [ -f "$folder/notes.md" ]; then intake=draft; fi ;;
+      *) intake=draft ;;
     esac
     if [ -f "$folder/prototype/README.md" ]; then
       prototype=$(doc_status "$folder/prototype/README.md")
-      if [ "$prototype" != closed ]; then
-        if ! answered "$folder/prototype/README.md"; then prototype=open
-        elif [ "$prototype" = unknown ]; then prototype=closed
-        else prototype=waiting; fi
-      fi
+      case $prototype in
+        complete|closed) prototype=complete ;;
+        *)
+          if ! answered "$folder/prototype/README.md"; then prototype=draft
+          elif [ "$prototype" = unknown ]; then prototype=complete
+          else prototype=waiting; fi ;;
+      esac
     elif [ -d "$folder/prototype" ]; then
-      prototype=open
+      prototype=draft
     fi
   fi
 
@@ -174,10 +178,13 @@ rows | while IFS="$US" read -r id title priority status notes; do
       case $lstatus in blocked*) needs=1 ;; esac
       # Formatting before the words, such as bold, doesn't hide them.
       case $(printf '%s' "$lnotes" | sed 's/^[-*_ ]*//') in "needs you:"*) needs=1 ;; esac
-      if [ "$intake" = open ]; then action=intake
-      elif [ "$prototype" = waiting ]; then action=try-prototype
+      # In progress is the customer's yes, whatever the documents say.
+      planning=1
+      case $lstatus in "in progress"*) planning= ;; esac
+      if [ -n "$planning" ] && [ "$intake" = draft ]; then action=intake
+      elif [ -n "$planning" ] && [ "$prototype" = waiting ]; then action=try-prototype
       elif [ -n "$needs" ] || [ "$spec" = blocked ]; then action=needs-you
-      elif [ "$prototype" = open ]; then action=prototype
+      elif [ "$prototype" = draft ]; then action=prototype
       elif [ "$spec" = approved ]; then action=done
       elif [ "$spec" != none ]; then action=continue
       else case $lnotes in

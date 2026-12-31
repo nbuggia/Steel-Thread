@@ -10,13 +10,23 @@ The flow is:
 intake (new or fuzzy ideas) → prototype (optional) → spec → tech design → slicing plan (complex designs only) → tests → code → close
 ```
 
-Each step produces one document, and the next step reads it. Move through the steps on your own: a document's review is its gate, not the customer. The two exceptions come first, while the idea is still being shaped: the customer closes the intake, and any prototype of how something looks, feels, or behaves. The spec starts once both are Closed, and until then the task stays `open` in the task list, not `in progress` (Start a task in the st-tasks skill). When a step finishes, tell the customer in one line what it produced and keep going. Stop for the customer only as Who Decides below says.
+Each step produces one document, and the next step reads it. Move through the steps on your own: a document's review is its gate, not the customer. The two exceptions come first, while the idea is still being shaped: the customer settles the intake, and any prototype of how something looks, feels, or behaves. Until both are Complete the task stays in `planning`. Moving it to `in progress` is the customer's yes to build it, and the spec starts then (Moving a Task in the st-tasks skill). When a step finishes, tell the customer in one line what it produced and keep going. Stop for the customer only as Who Decides below says.
 
-Before you create a work entry, write a planning document, or close a task, read `.steel-thread/framework/docs-layout.md`: where each document goes, the states a planning document moves through, and which lasting document holds what.
+Before you create a work entry, write a planning document, or finish a task, read `.steel-thread/framework/docs-layout.md`: where each document goes, the states a planning document moves through, and which lasting document holds what.
 
 To run these steps for every task in the current milestone unattended, one fresh session per step, use the st-auto-build skill.
 
 A step is skipped only when the task's rigor level or the rules below say so. When you skip one, say which and why: "This is a Simple fix, so no slicing plan."
+
+## Check Before You Start
+
+The customer can move a task to any status, and change its files, at any time. So before each step, check what the step relies on, whatever the task's status or Notes say:
+
+1. **The documents before it are there and settled,** or were skipped for a reason that still holds, its complexity included.
+2. **They still fit:** the code they describe, the objective, and the Active decisions haven't changed in a way that breaks them, and nothing the customer has since said on the task contradicts them.
+3. **The work that is said to be done is done:** the code and the commits are there.
+
+Do the first thing that is missing or no longer holds, and say so in one line. Check only what this step relies on; don't review earlier work again. Never move a task back because you'd have done it in another order: the customer's move stands, and you fill in what it skipped.
 
 ## Who Decides
 
@@ -24,7 +34,7 @@ Most choices along the way are yours. The test: could the customer's answer reas
 
 - **Decide and record:** names, where code lives, mechanisms, test shapes, and anything else you can choose well from the spec, the code, and CONVENTIONS.md. Record why in the document you're writing, or in the commit message. Don't ask, even when a task's Notes or a plan say to, unless the note gives a reason only the customer knows. Never write "ask the customer" into Notes or a plan for a choice like these.
 - **Decide and tell:** an exception to a rule in CONVENTIONS.md, a change to a rule, a new pattern, or a new dependency. Keep one way to do each job, as `.steel-thread/framework/files/conventions.md` says. Tell the customer in one line, with the reason, and keep working. Add it to the design's Lasting Changes as a CONVENTIONS.md row, so it outlasts the session; it is written when the task finishes, and the finish summary lists it (the Finish step).
-- **Ask, and stop that work:** a high-judgment decision, critical input, or closing an intake or a prototype that is the customer's to close.
+- **Ask, and stop that work:** a high-judgment decision, critical input, or settling an intake or a prototype that is the customer's to settle.
   - **A high-judgment decision:** behavior users would notice that the spec doesn't settle; anything reverting a commit can't undo, such as stored data, a persisted format, or a change outside the repo; a tradeoff the customer cares about with no clear winner; and anything outward-facing, such as publishing or sending a message. Pushing your own commits is not one: Commits says when to push.
   - **Critical input:** something only the customer has, such as a fact, an access, or an intent the spec leaves open, without which the next step would be a guess.
 
@@ -32,9 +42,9 @@ When you ask, ask one question, give your recommendation, and keep working on an
 
 ## Rigor Levels
 
-**Every change gets a rigor level before work starts: Trivial, Simple, or Complex.** The level decides which steps run and how heavy each one is, so a one-line fix doesn't pay for a feature's process. Set it once, at the start of the task, and tell the customer in one line which criterion decided it: "This is Trivial: one comparison, and a failing test proves the fix."
+**Assess the complexity of every change before work starts: Trivial, Simple, or Complex.** This is its rigor level. The level decides which steps run and how heavy each one is, so a one-line fix doesn't pay for a feature's process. Set it once, at the start of the task, and tell the customer in one line which criterion decided it: "This is Trivial: one comparison, and a failing test proves the fix."
 
-Size by what the change touches, never by how the request sounds. "Quick", "just", "polish", or a list of small tweaks still gets sized, each tweak on its own; a batch that goes into one commit takes the level of its largest tweak.
+Assess how complex the work is, not how much of it there is: a long change can be Simple, and one line can be Complex. Go by what the change touches, never by how the request sounds. "Quick", "just", "polish", or a list of small tweaks still gets assessed, each tweak on its own; a batch that goes into one commit takes the level of its most complex tweak.
 
 Check the Trivial criteria first; they need no file reads, except to check a product rule when the change might alter one. If the change isn't clearly Trivial, read `AGENTS.md`, `docs/engineering/ARCHITECTURE.md`, and `docs/engineering/CONTRACTS.md` before choosing between Simple and Complex.
 
@@ -47,8 +57,8 @@ Check the Trivial criteria first; they need no file reads, except to check a pro
 - A close call is Simple. Choosing Complex names its trigger: "Complex: it adds a field to the settings file."
 - **A change to a product rule is never Trivial, however small the edit.** It gets a task, and a spec that states the rule as it was and as it becomes. If it reverses a rule that was set on purpose, propose a DECISIONS.md entry too, so the old rule isn't restored by a later change.
 - Following the pattern the surrounding code uses, and the rules in `docs/engineering/CONVENTIONS.md`, is a sign a change is Simple, not a requirement. A Trivial change always follows them; needing a new pattern means it isn't Trivial. In a new project, the first change in an area sets the pattern, as Who Decides says, rather than raising the level.
-- A bug with more than one independent cause is more than one task. Size each one.
-- **Re-size when the work shows the level was wrong,** in either direction, and say so: "This touches the export format, so it's Complex now." The steps the new level adds start from there. A Trivial change that grows gets a task and a work entry; a Simple design that grows is rewritten from the Complex template.
+- A bug with more than one independent cause is more than one task. Assess each one.
+- **Assess it again when the work shows the level was wrong,** in either direction, and say so: "This touches the export format, so it's Complex now." The steps the new level adds start from there. A Trivial change that grows gets a task and a work entry; a Simple design that grows is rewritten from the Complex template.
 
 What each level runs:
 
@@ -61,7 +71,7 @@ What each level runs:
 | Spec | None | When users would notice the change | When users would notice the change |
 | Bug diagnosis review | None; the failing test is the proof | Only when a failing test doesn't prove the cause | Always |
 | Tech design | None | Simple template, no review pass | Complex template, reviewed until READY, at most three passes |
-| Slicing plan | None | None; needing more than two slices is a reason to re-size | When the design needs more than two slices |
+| Slicing plan | None | None; needing more than two slices is a reason to assess it again | When the design needs more than two slices |
 | Tests and code | A bug's reproducing test, then the fix | Tests first, at the design's test points, then validate against the spec | Tests first, slice by slice, then validate against the spec |
 | Diff review | None | st-crit on the diff until READY, at most three passes | st-crit on the diff until READY, at most three passes |
 | Finish | None; the commit message records the cause and the test | Apply the design's Lasting Changes | Apply the design's Lasting Changes |
@@ -74,7 +84,7 @@ A Trivial change skips every step below. For a bug, first write the reproducing 
 
 **Produces:** `docs/work/T-NNN-<name>/intake.md`, a brief of the idea the customer has agreed to. **Run it when:** the task is a new feature, or an idea that is still fuzzy: who it is for, what it is worth, or what it includes isn't settled. **Skip when:** the task is a bug, a small change, or work users won't notice, or it already has a spec. Use the st-intake skill.
 
-The customer closes it. Until they do, no spec starts.
+It is Complete when the customer says it is settled, or moves the task to `in progress`. Until then, no spec starts.
 
 ## Step 2 — Prototype (optional)
 
@@ -84,7 +94,7 @@ A prototype answers a question, usually one the intake or a Draft spec raised. I
 
 ```markdown
 ---
-status: Open
+status: Draft
 ---
 
 ## Question
@@ -92,12 +102,12 @@ status: Open
 ## Answer
 ```
 
-Write the question before building it, and the answer when it is done. Then commit it, following Commits below. Who closes it depends on the question:
+Write the question before building it, and the answer when it is done. Then commit it, following Commits below. Who settles it depends on the question:
 
-- **How something looks, feels, or behaves:** the customer. Write your recommended answer and why, leave it `Open`, and ask them to try it: "Open this file and try both. I'd go with the second, because it keeps the list in view. Close it, or change something?" They close it by saying so or by setting `status: Closed`. Rework it, and its Answer, until they do.
-- **Whether something works technically,** such as an OS behavior, a library's limits, or performance: you. Write the Answer and set it to `Closed`. If the result changes what users would notice, tell the customer.
+- **How something looks, feels, or behaves:** the customer. Write your recommended answer and why, leave it `Draft` with the task in `planning`, and ask them to try it: "Open this file and try both. I'd go with the second, because it keeps the list in view. Is that settled, or should I change something?" They settle it by saying so or by moving the task to `in progress`, which accepts your recommended answer. Rework it, and its Answer, until they do, then set it to `Complete`.
+- **Whether something works technically,** such as an OS behavior, a library's limits, or performance: you. Write the Answer and set it to `Complete`. If the result changes what users would notice, tell the customer.
 
-An Open prototype with an Answer is waiting for the customer; one without an Answer is yours to finish. No spec is Approved while its task has an Open prototype. If the answer changes a Closed intake's Brief, update the Brief with the customer when they close the prototype. If the answer settles an approach for the whole product, not just this feature, propose a DECISIONS.md entry.
+A Draft prototype with an Answer is waiting for the customer; one without an Answer is yours to finish. No spec is Approved while its task has a Draft prototype. If the answer changes a Complete intake's Brief, update the Brief with the customer when they settle the prototype. If the answer settles an approach for the whole product, not just this feature, propose a DECISIONS.md entry.
 
 - **Keep it when it is done.** Never delete a prototype, or the options you didn't pick: they hold ideas worth coming back to.
 - **Keep it out of the product's code.** Build it self-contained, inside its prototype folder, even when that means copying or stubbing parts of the product. Only when the question can't be answered outside the product's code, build it on its own branch, `prototype/T-NNN-<name>`, which is never merged, and name the branch in the README. Change the product's code on the main branch only when neither works, and ask the customer first.
@@ -106,7 +116,7 @@ An Open prototype with an Answer is waiting for the customer; one without an Ans
 
 ## Step 3 — Spec
 
-**Produces:** `docs/work/T-NNN-<name>/spec.md`, the behavior delta. **Skip when:** the task is Trivial, or the change does not alter anything the product's users would notice: a refactor, an internal fix, a performance change with no visible effect. Use the st-spec skill, or the st-spec-all skill to spec every unfinished task in one run. It starts from the Closed intake's Brief, if the task has an intake, and never while the intake is Open. If writing it turns up a question for a prototype, it stays Draft until that prototype is Closed.
+**Produces:** `docs/work/T-NNN-<name>/spec.md`, the behavior delta. **Skip when:** the task is Trivial, or the change does not alter anything the product's users would notice: a refactor, an internal fix, a performance change with no visible effect. Use the st-spec skill, or the st-spec-all skill to spec every unfinished task in one run. It starts from the Complete intake's Brief, if the task has an intake, and never while the task is in `planning`, unless the customer asked for that spec, as with st-spec-all. If writing it turns up a question for a prototype, it stays Draft until that prototype is Complete; when that is the customer's to settle, the task goes back to `planning`.
 
 ## Step 4 — Tech Design
 
@@ -126,7 +136,7 @@ An Open prototype with an Answer is waiting for the customer; one without an Ans
 
 ## Commits
 
-Commit the work yourself, so the record never depends on someone remembering to: one commit each time a planning document settles (an intake closing, or being left Open when a session ends; a spec, tech design, or slicing plan reaching Approved or Blocked; or a prototype getting its Answer or closing), one for a Trivial change, one per slice (or for the whole design, if it has no slicing plan), one for the fixes from validation and the diff review, and one for the lasting documents and TASKS.md when the task is finished.
+Commit the work yourself, so the record never depends on someone remembering to: one commit each time a planning document settles (an intake being Complete, or left Draft when a session ends; a spec, tech design, or slicing plan reaching Approved or Blocked; or a prototype getting its Answer or being Complete), one for a Trivial change, one per slice (or for the whole design, if it has no slicing plan), one for the fixes from validation and the diff review, and one for the lasting documents and TASKS.md when the task is finished.
 
 - Stage only the files the work changed. Leave the customer's unrelated changes out; if a file holds both, ask before committing it.
 - Steel Thread's own files go in the next commit with the work, so they travel with the code: TASKS.md, `.steel-thread/review-log.md`, `.steel-thread/customizations.md`, approved edits to PRD.md, CONTEXT.md, BACKLOG.md, and DECISIONS.md, and edits to CONVENTIONS.md. When the customer stops and only these have changed, commit them on their own: `Update Steel Thread files`.
@@ -165,7 +175,7 @@ Choose the kind of test by what it has to prove:
 A bug the customer finds testing a task that isn't done yet goes in that task's `bugs.md` and is fixed inside the task, as Bugs from the Customer in the st-verify skill says. Every bug follows the same flow with no intake and a shorter spec:
 
 1. **Diagnose.** Reproduce the bug, find the root cause, and say how confident you are and why. If you can't reach confidence, add logging or a probe to learn more before proposing a fix.
-2. **Size it,** following Rigor Levels. A one-line fix with a failing test that reproduces it is usually Trivial; most other bugs are Simple. At Complex rigor, or when a failing test doesn't prove the cause, get the diagnosis reviewed with the st-crit skill before designing a fix.
+2. **Assess its complexity,** following Rigor Levels. A one-line fix with a failing test that reproduces it is usually Trivial; most other bugs are Simple. At Complex rigor, or when a failing test doesn't prove the cause, get the diagnosis reviewed with the st-crit skill before designing a fix.
 3. **Spec,** only if the correct behavior was never a promise or the promise was wrong: use the st-spec skill to write the rule for the fixed behavior, and `SHALL CONTINUE TO` rules for what must not change.
 4. **Tech design,** unless the fix is Trivial.
 5. **Tests and code,** starting with the failing reproduction.
@@ -174,7 +184,7 @@ A bug the customer finds testing a task that isn't done yet goes in that task's 
 ## Between Steps
 
 - **When a step finishes,** start the next one and say so in one line: "Spec approved after review. Starting the tech design."
-- **st-intake** comes before a spec: an easy conversation about the idea, until the customer closes it.
+- **st-intake** comes before a spec: an easy conversation about the idea, until the customer says it is settled.
 - **st-elevate** is for when a step can't go on without the customer: it resolves a high-judgment decision or gathers critical input with the customer in one focused session.
 - **st-crit** comes after work is written: its READY verdict is what lets a spec become Approved, and what lets a task be finished. Every review's findings are settled as `.steel-thread/framework/reviews.md` says.
 - **Steel Thread files stay current throughout.** Choices all future work has to follow go to DECISIONS.md, new terms to CONTEXT.md, future features to BACKLOG.md, and follow-up work to TASKS.md through the st-tasks skill, each with the customer's approval.

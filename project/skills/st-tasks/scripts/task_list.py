@@ -23,9 +23,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-STAGES = ["open", "in progress", "awaiting test", "done", "dropped"]
+STAGES = ["planning", "in progress", "awaiting test", "done", "dropped"]
+# What an older TASKS.md or config.json says for planning.
+OLD_PLANNING = "open"
 # What an older TASKS.md, or another system's own status, may say for a task that
-# needs the customer. It is read as open, never kept (Needing the Customer in SKILL.md).
+# needs the customer. It is read as planning, never kept (Needing the Customer in SKILL.md).
 STUCK = "blocked"
 NEEDS = "needs you:"
 LIST_SECONDS = 60
@@ -53,7 +55,7 @@ def setting(root):
     if not isinstance(statuses, dict):
         raise TaskListError('.steel-thread/config.json: "tasks.statuses" must map each status to a stage.')
     for name, stage in statuses.items():
-        if stage not in STAGES + [STUCK]:
+        if stage not in STAGES + [STUCK, OLD_PLANNING]:
             raise TaskListError('.steel-thread/config.json: "tasks.statuses" maps "%s" to "%s", which isn\'t '
                                 "one of: %s." % (name, stage, ", ".join(STAGES + [STUCK])))
     return tasks
@@ -64,7 +66,7 @@ def load(root):
 
     Each task is a dict of id, title, priority, status, notes, and needs. Its
     status starts with one of STAGES; one from TASKS.md may carry a date. needs
-    is what an open or in-progress task can't go on without, or "".
+    is what a planning or in-progress task can't go on without, or "".
     """
     root = Path(root)
     tasks = setting(root)
@@ -85,6 +87,11 @@ def unfinished(task):
     return not task["status"].startswith(("done", "dropped"))
 
 
+def renamed(stage):
+    """The stage under today's name."""
+    return re.sub(r"^%s\b" % OLD_PLANNING, "planning", stage)
+
+
 def one_line(value):
     return " ".join(str(value or "").split())
 
@@ -102,8 +109,8 @@ def stage_and_needs(stage, notes):
             said = one_line(said + " " + line)
     unsaid = "an answer; its notes don't say which"
     if stage.startswith(STUCK):
-        return "open", said or one_line(notes) or unsaid
-    if stage.startswith(("open", "in progress")) and marked:
+        return "planning", said or one_line(notes) or unsaid
+    if stage.startswith(("planning", "in progress")) and marked:
         return stage, said or unsaid
     return stage, ""
 
@@ -124,7 +131,7 @@ def from_markdown(text):
         elif milestones and re.match(r"^\|\s*T-\d+\s*\|", line):
             cells = split_row(line) + [""] * 4
             notes = "|".join(split_row(line)[4:])
-            stage, needs = stage_and_needs(cells[3].lower(), notes)
+            stage, needs = stage_and_needs(renamed(cells[3].lower()), notes)
             milestones[-1]["tasks"].append({
                 "id": cells[0], "title": cells[1], "priority": cells[2],
                 "status": stage, "notes": notes, "needs": needs})
@@ -153,17 +160,17 @@ def stage_of(task, statuses):
     for key in (one_line(task.get("statusId")), named):
         if key and stage is None:
             stage = by_name.get(key.lower())
-    if stage is None and named.lower() in STAGES + [STUCK]:
+    if stage is None and named.lower() in STAGES + [STUCK, OLD_PLANNING]:
         stage = named.lower()
     if task.get("closed") is True:
         return "dropped" if stage == "dropped" else "done"
     if stage is None and not named:
-        return "open"
+        return "planning"
     if stage is None:
         raise TaskListError('%s has the status "%s", which "tasks.statuses" in .steel-thread/config.json '
                             "doesn't map to a stage. Ask the customer which it is, and add it."
                             % (task["id"], named))
-    return stage
+    return renamed(stage)
 
 
 def from_command(root, tasks):

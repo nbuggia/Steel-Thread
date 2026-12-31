@@ -1,6 +1,6 @@
 ---
 name: st-auto-build
-description: Work through the current milestone's tasks unattended, running each task's next development step (spec, prototype, tech design, slicing plan, code, review, finish) in a fresh agent session with the existing skills, one feature at a time, and running the project's deploy command when a feature is finished. Parks a task that needs the customer, skips one whose intake or prototype they haven't closed, and moves on to the next. Use when the customer wants to run auto-build, work the task list unattended, or set auto-build up; and in a session auto-build started to run one step.
+description: Work through the current milestone's tasks unattended, running each task's next development step (spec, prototype, tech design, slicing plan, code, review, finish) in a fresh agent session with the existing skills, one feature at a time, and running the project's deploy command when a feature is finished. Assesses new tasks, leaves alone the ones still in planning, parks a task that needs the customer, and moves on to the next. Use when the customer wants to run auto-build, work the task list unattended, or set auto-build up; and in a session auto-build started to run one step.
 ---
 
 Auto-build runs `.steel-thread/framework/development.md` for every workable task in the current milestone, without the customer. A Python script drives it: it picks the next step from the files, starts a new agent session for that step, checks what the session left behind, pushes, and moves on. Each session runs one step and ends, so no session carries another step's context.
@@ -19,7 +19,7 @@ Check, and fix what you can:
 2. **The config exists:** `.steel-thread/config.json` (Config, below). If it doesn't, write it now, as st-dev-setup's Configure Auto-build step says.
 3. **The working tree is clean.** Uncommitted changes belong to work in flight; ask the customer what to do with them. Auto-build refuses to start without a clean tree.
 
-Then show the plan: run the script with `--plan`, and tell the customer in two or three lines which tasks it will work, in order, what step each is at, which need an answer from them, and which wait for them to close an intake or prototype. If many are waiting, offer to go through those first, with the st-intake skill: a run can't work them.
+Then show the plan: run the script with `--plan`, and tell the customer in two or three lines which tasks it will work, in order, what step each is at, which need an answer from them, and which wait for them in `planning`. If many are waiting, offer to go through those first, with the st-intake skill: a run can't work them.
 
 Start the run from the customer's terminal, not from inside this session: it runs for hours, and the agent's own command timeout would cut it short. The script is in this skill's folder, in whichever agent folder this project uses:
 
@@ -88,14 +88,14 @@ How each agent is run:
 
 The script and a by-hand run choose the same way, from files alone.
 
-**The task.** In the current milestone of the task list (in TASKS.md, the first heading without ✓; in another system, the first with an unfinished task), the first `in progress` task, or else the first `open` one. Skip `awaiting test`, `done`, and `dropped`, and any task that needs the customer: its Notes say `Needs you:`, or an older list still has it `blocked`. Finish a task, to `done` or `awaiting test`, before starting the next; a task that comes to need the customer is left for them, keeping its status, and the next task starts. Nothing else tests that: once the mark is gone, the task is worked again.
+**The task.** In the current milestone of the task list (in TASKS.md, the first heading without ✓; in another system, the first with an unfinished task), the first `in progress` task, or else the first in `planning` that a run may work, below. Skip `awaiting test`, `done`, and `dropped`, and any task that needs the customer: its Notes say `Needs you:`, or an older list still has it `blocked`. Finish a task, to `done` or `awaiting test`, before starting the next; a task that comes to need the customer is left for them, keeping its status, and the next task starts. Nothing else tests that: once the mark is gone, the task is worked again.
 
-Skip a task, too, while it waits for the customer to close something. It has no design yet, and either:
+**The status alone says whether a run may build a task.** `in progress` is the customer's yes, even when its intake or prototype is still a Draft. In `planning`, a run works a task only to:
 
-- **its intake is Open:** its `intake.md` isn't `status: Closed`, or it has a `notes.md` with no `intake.md` and no spec; or
-- **its prototype is waiting:** the README has an Answer and says `status: Open`.
+- **assess it,** when nobody has: it has no intake, prototype, spec, or design, and its Notes say neither `Assessed:` nor `No spec`; or
+- **build a prototype that was asked for:** its README has no Answer yet.
 
-It stays `open`, not `in progress`. Closing the file is all the customer has to do; the next run picks the task up. The plan and the report list these tasks.
+It skips every other task there: one with a Draft intake or a prototype to try, and one the customer put back. Moving the task to `in progress` is all they have to do; the next run picks it up. The plan and the report list these tasks, with what each waits for.
 
 **The step,** from the task's Notes and its work entry, `docs/work/T-NNN-*/`. The first row that matches:
 
@@ -107,18 +107,19 @@ It stays `open`, not `in progress`. Closing the file is all the customer has to 
 | Design Approved, Notes say `review next`, or every slice Done | `review` | st-verify's After the last slice |
 | Design Approved | `build` | The whole design, or the next slice, with st-verify's Each slice |
 | A design that isn't Approved | `design` | st-design |
-| An Open prototype with no Answer | `prototype` | Development.md's Prototype step |
+| A Draft prototype with no Answer | `prototype` | Development.md's Prototype step |
 | Spec Approved | `design` | st-design |
 | A spec that isn't Approved | `spec` | st-spec |
 | Notes start `No spec: Trivial` | `trivial` | Trivial Changes in development.md |
 | Notes start `No spec` | `design` | st-design |
-| Anything else | `assess` | Size the task, then draft its intake, spec it, or make it |
+| Anything else | `assess` | Assess its complexity, then draft its intake, spec it, or make it |
 
 ## Running One Step
 
 The prompt names the step and the task. Nobody is watching this session, and nobody will answer a question. Run that one step and end.
 
 - **Start fresh.** Read what the step's skill says to read, and the task's Notes. Nothing else from earlier steps is in your context, and nothing needs to be.
+- **Check what the step relies on first,** as Check Before You Start in development.md says. The customer may have moved the task or changed its files since the last step, and the script goes by the status, the documents' `status:` lines, and Notes, without judging what they say. If something is missing or no longer holds, do that instead of the step you were given, set Notes to match, and end.
 - **Do only this step.** When it is done, don't start the next one: the next session does.
 - **Set the next step in Notes,** with the st-tasks skill, so the next session finds it. Outside TASKS.md it goes on the `Agent:` line, and the rest of Notes is for the customer: keep it true, in plain words, as Writing Notes for the Customer there says. The steps are `Design approved; code next`, `Slice 2 of 3 done; slice 3 next`, `Code done; review next`, `Review READY; finish next`.
 - **Commit, and don't push.** Commit as Commits in development.md says; auto-build pushes after checking the step. Leave the working tree clean: a step that ends with uncommitted changes stops the run. So does one that neither commits nor changes the task.
@@ -126,11 +127,13 @@ The prompt names the step and the task. Nobody is watching this session, and nob
 
 ### Each step
 
-**Before a `build`, `review`, or `finish` step,** check the work entry for a `bugs.md`. If it has unticked items, this step is to sort and fix those instead, as Bugs from the Customer in the st-verify skill says. When none is left, set Notes to `Bugs fixed; review next`, and end; the review is the next session's. An item only the customer can settle is asked like any other question, below.
+**Before a `build`, `review`, or `finish` step,** see whether the customer sent the task back from `awaiting test` or `done`. Go by its Notes: they still hold what a finished task's do, such as its checks, `Proposals waiting`, or its last code commit, and no next step such as `review next`, `finish next`, `Slice …`, or `Bugs …`. That means it isn't right. Read their comments since then, add what they say is wrong to `bugs.md`, in their words, and set Notes to `Bugs from testing; N left in bugs.md`, so that no later step takes it as sent back again. If neither says, mark the task as needing the customer with the st-tasks skill, asking what is wrong, and end; never finish it again unchanged.
 
-- **assess:** size the task by Rigor Levels in development.md. Trivial: make the change as Trivial Changes says, commit it, and mark the task done with the st-tasks skill. No change users would notice: write `No spec: <why>` in Notes and end. A new feature or a fuzzy idea with no intake, by development.md's Intake step: draft the intake as Without the customer in the st-intake skill says, set Notes to `Intake open; waiting for the customer to close it`, and end. Never close it. Otherwise write the spec, as `spec` below.
-- **spec:** st-spec, with its review. When it is Approved, set Notes to `Spec approved; design next`. If it needs a prototype, leave the spec Draft, write the prototype's README with its Question, set Notes to `Spec drafted; prototype next`, and end. Split tasks, new CONTEXT.md terms, and DECISIONS.md entries the spec proposes are queued (below); spec the part that keeps this task's ID.
-- **prototype:** build it as development.md's Prototype step says, and write its Answer. If it is a technical one, close it, and set Notes to `Prototype closed; spec next`. If it is the customer's to close, leave it Open, and set Notes to `Prototype ready for the customer to try; spec next once they close it`, with the file to open. Leave the task `open`, with no `Needs you:`: the prototype's own status says that it waits. Then end.
+Then check the work entry for a `bugs.md`. If it has unticked items, this step is to sort and fix those instead, as Bugs from the Customer in the st-verify skill says. When none is left, set Notes to `Bugs fixed; review next`, and end; the review is the next session's. An item only the customer can settle is asked like any other question, below.
+
+- **assess:** assess the task's complexity by Rigor Levels in development.md. Record it in Notes, on the `Agent:` line where there is one, as `Assessed: <level>, <why>`, before the next step, unless `No spec` below says it. If the task is in `planning` and has nothing for the customer to settle, move it to `in progress` (Moving a Task in the st-tasks skill). Trivial: make the change as Trivial Changes says, commit it, and mark the task done with the st-tasks skill. No change users would notice: write `No spec: <why>` in Notes and end. A new feature or a fuzzy idea in `planning`, by development.md's Intake step: draft the intake as Without the customer in the st-intake skill says, leave the task in `planning`, and end. Never settle it yourself. Otherwise write the spec, as `spec` below: a task the customer moved to `in progress` has their yes, so it needs no intake first.
+- **spec:** st-spec, with its review. A Draft intake or prototype Answer of a task that is `in progress` is accepted as it stands: use your recommendation for what it leaves unsettled, list those under Assumptions, and set it to `Complete`. When it is Approved, set Notes to `Spec approved; design next`. If it needs a prototype, leave the spec Draft, write the prototype's README with its Question, set Notes to `Spec drafted; prototype next`, set the task to `planning` if the customer has to judge the prototype, and end. Split tasks, new CONTEXT.md terms, and DECISIONS.md entries the spec proposes are queued (below); spec the part that keeps this task's ID.
+- **prototype:** build it as development.md's Prototype step says, and write its Answer. If it is a technical one, or the task is `in progress`, which accepts your Answer, set it to `Complete` and Notes to `Prototype complete; spec next`. Never move the task: one in `planning` may have been put back. If it is the customer's to settle and the task is in `planning`, leave it a Draft, set Notes to `Prototype ready for the customer to try; spec next`, leave the task in `planning`, and ask them to try it, as Ask for the yes in the st-tasks skill says, with the file to open. Then end.
 - **design:** st-design, with its review passes. At Complex rigor, its frontmatter's `slices:` field gives the number of slices §12 lays out.
 - **slice:** st-slice, with its review.
 - **build:** st-verify's Each slice, for one slice, or for the whole design if it has no slicing plan. After the last one, set Notes to `Code done; review next`.
